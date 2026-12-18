@@ -22,12 +22,104 @@ const emailLink = 'mailto:' + seller.email;
 const total = courses.slice(0, 4).reduce((sum, course) => sum + course[2], 0);
 const saving = total - courses[4][2];
 
+const offers = [
+  ['Сайты','Одностраничный сайт',15000,'Лендинг с описанием предложения и формой связи.'],
+  ['Сайты','Сайт на React',30000,'Многостраничный сайт компании с каталогом и навигацией.'],
+  ['Сайты','Интернет-магазин',50000,'Каталог товаров, корзина и оформление заказов.'],
+  ['Приложения','Веб-приложение',50000,'Личный кабинет, панель управления или сервис для команды.'],
+  ['Приложения','Мобильное приложение',80000,'Приложение для iOS или Android. Платформу и функции согласуем до начала работ.'],
+  ['Telegram','Telegram-бот под ключ',10000,'Меню, ответы на вопросы и приём заявок в чате.'],
+  ['Telegram','Telegram Mini App',30000,'Интерфейс внутри Telegram для записи, заказов или выбора услуг.'],
+  ['Автоматизация','Автоматизация продаж',25000,'Маршрут заявки от первого обращения до передачи менеджеру.'],
+  ['Автоматизация','Онлайн-школа',35000,'Каталог курсов, проверка доступа и выдача уроков.'],
+  ['Автоматизация','Интеграция ИИ',15000,'Помощник для ответов на вопросы по материалам компании.'],
+  ['Дизайн','Логотип',3000,'Разработка знака и подготовка файлов для сайта и соцсетей.'],
+  ['Дизайн','Карточка товара',500,'Обложка для маркетплейса с фото и характеристиками товара. Цена за одну карточку.'],
+  ['Поддержка','Техническое обслуживание',3000,'Проверка работы проекта и исправление ошибок. Объём работ согласуем заранее.']
+];
+const groups = [...new Set(offers.map(o=>o[0]))];
+const studioCss = `
+#studio{scroll-margin-top:12px}
+#studio .catalogue{display:grid;grid-template-columns: minmax(0,1.65fr) minmax(290px,1fr);gap:32px;align-items:start}
+#studio summary{font-size:clamp(19px,2vw,24px)}
+#studio summary::marker{color:#b79aff}
+#studio .service{display:flex;gap:12px;align-items:flex-start;padding:18px 0 6px;cursor:pointer}
+#studio input[type=checkbox]{accent-color:#b79aff;width:22px;height:22px;margin:2px 0;flex-shrink:0}
+#studio .info{display:flex;flex-direction:column;gap:5px;flex:1}
+#studio .info small{font-size:15px;color:#c6bed4}
+#studio .rate{color:#d5beff;font-weight:700}
+#studio aside{background:linear-gradient(140deg,#2c1f46,#181422);border:1px solid #6b5396;border-radius:20px;padding:24px;min-width:0}
+#studio h3{margin:0 0 14px}
+#studio .amount{font-size:24px;display:block}
+#studio .pick{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+#studio .pick button{background:transparent;font-size:22px;padding:5px 10px;color:#dac6ff}
+#studio aside a:not(.primary),#studio details a,#seller a{text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+#studio aside label{display:block;font-size:14px;margin:14px 0}
+#studio textarea,#studio input:not([type=checkbox]){width:100%;display:block;padding:11px;background:#110d1c;border:1px solid #786594;color:white;font:16px/1.4 Arial;border-radius:8px;margin-top:5px;resize:vertical}
+#studio .primary{text-align:center;width:100%}
+#studio .muted{font-size:15px}
+#studio .samples{display:flex;flex-wrap:wrap;gap:12px}
+#studio .samples a{flex:1;min-width:min(100%,240px);padding:20px;border:1px solid #4f406c;border-radius:14px}
+#studio .samples a:hover{border-color:#b79aff}
+#studio .samples small{display:block;color:#c6bed4;font-size:15px;margin-top:6px}
+#studio .flow{margin:32px 0}
+@media(max-width:850px){header{flex-wrap:wrap;gap:14px}header nav{display:flex;order:3;flex:1 0 100%;gap:8px 16px;flex-wrap:wrap}#studio .catalogue{grid-template-columns:1fr;gap:18px}#studio aside{padding:18px}.hero{grid-template-columns:minmax(0,1fr)}.orb{width:min(100%,280px);margin:auto}.bottom{flex-wrap:wrap}h1{font-size:clamp(31px,10.6vw,62px);letter-spacing:-.05em}}
+@media(max-width:520px){header nav{justify-content:space-between;font-size:13px;column-gap:8px}.brand small{letter-spacing:1px}#studio .service{flex-wrap:wrap}#studio .rate{width:100%;padding-left:34px}}
+`;
+function Studio(){
+  const [picked,setPicked]=useState([]);
+  const [brief,setBrief]=useState({task:'',budget:'',date:'',contact:''});
+  const fields=[['task','Что нужно сделать?','Например, записывать клиентов на занятия'],['budget','Бюджет','Можно оставить пустым'],['date','Желаемый срок','Например, к 1 марта'],['contact','Как с вами связаться?','По почте или @username']];
+  const toggle=i=>setPicked(prev=>prev.includes(i)?prev.filter(n=>n!==i):[...prev,i]);
+  const once=picked.reduce((n,i)=>n+(i===12?0:offers[i][2]),0);
+  const estimate=[once && 'от '+money(once),picked.includes(12)&&'от '+money(offers[12][2])+' в месяц'].filter(Boolean).join(' + ');
+  const body=['Здравствуйте! Хочу обсудить проект.',...picked.map(i=>'• '+offers[i][1]),estimate && 'Ориентир: '+estimate,...fields.map(([id,label])=>brief[id].trim() && label+' — '+brief[id].trim())].filter(Boolean).join('\n');
+  const mail=emailLink+'?subject='+encodeURIComponent('ART VISION STUDIO — '+(offers[picked[0]]?.[1]||'Обсудить проект'))+'&body='+encodeURIComponent(body);
+  return <section id="studio">
+    <style>{studioCss}</style>
+    <p className="eyebrow">ART VISION STUDIO</p>
+    <h2>Разработка и дизайн на заказ</h2>
+    <p className="lead">Выберите услуги, чтобы рассчитать начальную стоимость проекта. Итоговую цену и сроки согласуем после обсуждения задачи.</p>
+    <div className="catalogue">
+      <div>{groups.map(group=><details key={group} open={group==='Сайты'}>
+        <summary>{group}</summary>
+        {offers.map(([category,name,price,description],i)=>category===group&&<label key={name} className="service">
+          <input type="checkbox" checked={picked.includes(i)} onChange={()=>toggle(i)}/>
+          <span className="info"><strong>{name}</strong><small>{description}</small></span>
+          <span className="rate">от {money(price)}{i===12?' / мес.':''}</span>
+        </label>)}
+      </details>)}</div>
+      <aside id="estimate">
+        <h3>Ваш проект</h3>
+        {picked.map(i=><div className="pick" key={i}>{offers[i][1]}<button aria-label={'Убрать: '+offers[i][1]} onClick={()=>toggle(i)}>×</button></div>)}
+        <div aria-live="polite">{estimate?<strong className="amount">{estimate}</strong>:<p className="muted">Можно описать идею, даже если вы пока не выбрали услугу.</p>}</div>
+        {fields.map(([id,label,placeholder])=>{
+          const props={value:brief[id],placeholder,onChange:e=>setBrief({...brief,[id]:e.target.value})};
+          return <label key={id}>{label}{id==='task'?<textarea {...props} rows={3} maxLength={500}/>:<input {...props} maxLength={75}/>}</label>;
+        })}
+        <a className="primary" href={mail}>Обсудить проект по почте ↗</a>
+        <p className="muted">Откроется черновик письма. Проверьте его и нажмите «Отправить» в почтовом приложении. Сайт не сохраняет ответы.</p>
+        <details><summary>Письмо не открылось?</summary><p>Скопируйте текст и отправьте на <a href={emailLink}>{seller.email}</a>.</p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',userSelect:'all'}}>{body}</p></details>
+      </aside>
+    </div>
+    <div className="flow"><h3>Примеры наших работ</h3>
+      <div className="samples">
+        <a href="#courses"><strong>Сайт академии на React ↗</strong><small>Посмотрите каталог и откройте программу любого курса.</small></a>
+        <a href={freeBot}><strong>Telegram-бот академии ↗</strong><small>Пройдите проверку подписки и получите бесплатный урок.</small></a>
+      </div>
+    </div>
+    <details><summary>Как проходит работа над проектом?</summary><p>Уточняем задачу, согласуем состав работ, цену и сроки. Показываем промежуточный результат, вносим согласованные правки, проверяем проект и передаём его вам.</p></details>
+    <details><summary>Что входит в предварительный расчёт?</summary><p>Расчёт складывает стартовые цены выбранных позиций. Если задачи пересекаются, уточним смету. Расходы на домен, хостинг и платные сервисы обсуждаются отдельно. Обслуживание указано за месяц.</p></details>
+    <details><summary>К чему обязывает заявка?</summary><p>Письмо начинает обсуждение. Условия разработки согласуем отдельно. Условия покупки курсов к заявке на услуги студии не относятся.</p></details>
+  </section>;
+}
+
 function LegalSection() {
   return (
     <section id="details">
-      <p className="eyebrow">03 / ИНФОРМАЦИЯ</p>
+      <p className="eyebrow">ИНФОРМАЦИЯ</p>
       <h2>Условия и контакты</h2>
-      <div className="notice">Продажи пока не открыты. Оплата отключена. Ниже опубликованы сведения об исполнителе, предварительные условия приобретения курсов и информация об обработке данных.</div>
+      <div className="notice">Продажи курсов пока не открыты. Оплата на сайте отключена. Ниже опубликованы сведения об исполнителе, предварительные условия приобретения курсов и информация об обработке данных.</div>
       <div id="seller">
         <h3>Контакты и реквизиты</h3>
         <p>Исполнитель: {seller.name}.</p>
@@ -68,10 +160,10 @@ function LegalSection() {
         <summary>Обработка персональных данных — информация и проект политики</summary>
         <p>Ответственное лицо: {seller.name}. Для обращений по персональным данным: <a href={emailLink}>{seller.email}</a>.</p>
         <h3>1. Какие данные обрабатываются</h3>
-        <p>На текущем сайте нет личного кабинета, форм заказа, платёжных форм или специально добавленных счётчиков аналитики. Хостинг GitHub Pages может обрабатывать технические данные соединения в соответствии со своими правилами.</p>
+        <p>Калькулятор студии формирует черновик письма на вашем устройстве. При открытии черновика данные передаются почтовому приложению. Исполнитель получит заявку, только если вы отправите письмо. Не указывайте пароли или данные карт. Хостинг GitHub Pages может обрабатывать технические данные соединения в соответствии со своими правилами.</p>
         <p>При взаимодействии с Telegram-ботом академии используется идентификатор пользователя Telegram, сведения о прохождении проверки и статус подписки на канал. При обращении по электронной почте обработке могут подлежать адрес отправителя, имя, содержание сообщения и данные, которые он самостоятельно указывает.</p>
         <h3>2. Цели обработки</h3>
-        <p>Проверка доступа к бесплатным материалам, предоставление запрошенной информации, работа бота и ответы на обращения. После подключения оплаты планируется обработка данных о заказе, его сумме, идентификаторе и статусе платежа для предоставления доступа, поддержки и исполнения предусмотренных законом обязанностей.</p>
+        <p>Проверка доступа к бесплатным материалам, предоставление запрошенной информации, работа бота, обсуждение проекта, подготовка сметы и ответы на обращения. После подключения оплаты планируется обработка данных о заказе, его сумме, идентификаторе и статусе платежа для предоставления доступа, поддержки и исполнения предусмотренных законом обязанностей.</p>
         <h3>3. Основания и сроки</h3>
         <p>Обработка осуществляется при наличии соответствующего правового основания: для исполнения договора или действий по запросу пользователя до заключения договора, выполнения обязанности, установленной законом, либо на основании согласия, когда оно необходимо. Данные не должны храниться дольше, чем требуют цели обработки и предусмотренные законом сроки. Конкретные сроки, перечни операций и порядок удаления будут уточнены в окончательной политике.</p>
         <h3>4. Внешние сервисы и безопасность</h3>
@@ -91,7 +183,7 @@ function App() {
     <>
       <header>
         <a className="brand" href="#home">ART<span>VISION</span><small>АКАДЕМИЯ НЕЙРОСЕТЕЙ</small></a>
-        <nav><a href="#courses">Курсы</a><a href="#about">Об академии</a><a href="#details">Контакты</a></nav>
+        <nav><a href="#studio">Услуги</a><a href="#courses">Курсы</a><a href="#about">Об академии</a><a href="#details">Контакты</a></nav>
         <a className="outline" href={bot}>Telegram ↗</a>
       </header>
       <main id="home">
@@ -100,7 +192,7 @@ function App() {
             <p className="eyebrow">ЦИФРОВЫЕ НАВЫКИ / 2026</p>
             <h1>Создавай.<br/>Автоматизируй.<br/><em>Развивайся.</em></h1>
             <p className="lead">Практическое обучение нейросетям, дизайну и разработке Telegram-ботов. От первых шагов до собственных проектов.</p>
-            <div className="actions"><a className="primary" href="#courses">Выбрать курс ↓</a><a className="outline" href={freeBot}>Бесплатный урок</a></div>
+            <div className="actions"><a className="primary" href="#courses">Выбрать курс ↓</a><a className="outline" href={freeBot}>Бесплатный урок</a><a className="outline" href="#studio">Заказать проект</a></div>
           </div>
           <div className="orb" aria-hidden="true"><div className="ring r1"/><div className="ring r2"/><div className="ring r3"/><strong>AI</strong><small>ART VISION / LAB</small></div>
         </section>
@@ -119,6 +211,7 @@ function App() {
           <div><p className="eyebrow">02 / НАЧНИ БЕСПЛАТНО</p><h2>Первый шаг — без оплаты</h2><p>Бесплатный урок и 10 готовых промптов доступны через бота академии после проверки подписки на канал.</p><a className="primary" href={freeBot}>Открыть Telegram ↗</a></div>
           <div className="big">10<span>готовых промптов</span></div>
         </section>
+        <Studio />
         <LegalSection />
       </main>
       <footer>© 2026 ART VISION · Академия нейросетей</footer>
