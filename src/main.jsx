@@ -38,7 +38,25 @@ const offers = [
   ['Поддержка','Техническое обслуживание',3000,'Проверка работы проекта и исправление ошибок. Объём работ согласуем заранее.']
 ];
 const groups = [...new Set(offers.map(o=>o[0]))];
-const studioCss = `#portfolio{scroll-margin-top:24px}
+const studioCss = `
+.studio-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-height:0;gap:clamp(22px,5vw,68px);padding:clamp(32px,5vw,70px) 0}
+.studio-hero h1{font-size:clamp(43px,6.2vw,77px);margin:0 0 22px;letter-spacing:-.055em}
+.studio-hero h1 em{display:block}
+.studio-hero .lead{margin:0;max-width:620px}
+.studio-hero .actions a{text-align:center}
+.hero-prices{min-width:0;background:linear-gradient(145deg,#2c1f46,#181422 70%);border:1px solid #554370;border-radius:22px;padding:clamp(18px,2.7vw,32px);box-shadow:0 16px 70px #08061155}
+.hero-prices h2{font-size:clamp(20px,2.4vw,27px);margin:0 0 12px}
+.hero-price{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid #4f406c}
+.hero-price span{font-size:15px;color:#ded6ef;min-width:0}
+.hero-price strong{color:#d5beff;font-size:16px;white-space:nowrap}
+.hero-catalogue-link{display:inline-block;margin-top:18px;font-size:14px;font-weight:bold;color:#d5beff}
+.hero-catalogue-link:hover{text-decoration:underline}
+#courses{border-top:1px solid #382d4c;scroll-margin-top:12px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:1000px){header{flex-wrap:wrap}header nav{display:flex;order:3;flex:1 0 100%;gap:8px 16px;flex-wrap:wrap}}
+@media(max-width:850px){.hero.studio-hero{grid-template-columns:minmax(0,1fr);gap:22px}.studio-hero h1{font-size:clamp(38px,8.5vw,65px)}.hero-prices{max-width:none}.hero-price-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.hero-price{flex-direction:column;align-items:flex-start;gap:4px;padding:11px 0}}
+@media(max-width:520px){header nav{justify-content:flex-start!important;row-gap:8px;column-gap:13px}.studio-hero{padding:30px 0 16px}.studio-hero h1{font-size:clamp(34px,10vw,49px);line-height:1.04}.studio-hero .lead{font-size:16px}.studio-hero .actions{margin-top:22px;gap:8px}.studio-hero .actions a{padding:12px 14px;flex:auto}.hero-prices{padding:16px}.hero-price{min-width:0}.hero-price span{font-size:13px}.hero-price strong{font-size:15px}.hero-catalogue-link{margin-top:12px}#studio{padding-top:25px}}
+#portfolio{scroll-margin-top:24px}
 .worklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;margin:26px 0}
 .example{display:flex;flex-direction:column;background:#1a1626;border-radius:20px;overflow:hidden;border:1px solid #423653}
 .example img{width:100%;display:block;aspect-ratio:2/1;object-fit:cover;transition:filter .25s}
@@ -213,22 +231,28 @@ function App() {
   return (
     <>
       <header>
-        <a className="brand" href="#home">ART<span>VISION</span><small>АКАДЕМИЯ НЕЙРОСЕТЕЙ</small></a>
-        <nav><a href="#portfolio">Наши работы</a><a href="#studio">Услуги</a><a href="#courses">Курсы</a><a href="#about">Об академии</a><a href="#details">Контакты</a></nav>
-        <a className="outline" href={bot}>Telegram ↗</a>
+        <a className="brand" href="#home">ART<span>VISION</span><small>STUDIO</small></a>
+        <nav aria-label="Основная навигация"><a href="#studio">Услуги</a><a href="#portfolio">Портфолио</a><a href="#estimate">Расчёт стоимости</a><a href="#courses">Академия</a><a href="#details">Контакты</a></nav>
+        <a className="outline" href="#estimate">Обсудить проект</a>
       </header>
       <main id="home">
-        <section className="hero">
+        <section className="hero studio-hero">
           <div>
-            <p className="eyebrow">ЦИФРОВЫЕ НАВЫКИ / 2026</p>
-            <h1>Создавай.<br/>Автоматизируй.<br/><em>Развивайся.</em></h1>
-            <p className="lead">Практическое обучение нейросетям, дизайну и разработке Telegram-ботов. От первых шагов до собственных проектов.</p>
-            <div className="actions"><a className="primary" href="#courses">Выбрать курс ↓</a><a className="outline" href={freeBot}>Бесплатный урок</a><a className="outline" href="#studio">Заказать проект</a></div>
+            <h1>Цифровые решения <em>для бизнеса.</em></h1>
+            <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения. Автоматизируем продажи и разрабатываем дизайн.</p>
+            <div className="actions"><a className="primary" href="#studio">Рассчитать проект</a><a className="outline" href="#portfolio">Смотреть портфолио</a></div>
           </div>
-          <div className="orb" aria-hidden="true"><div className="ring r1"/><div className="ring r2"/><div className="ring r3"/><strong>AI</strong><small>ART VISION / LAB</small></div>
+          <div className="hero-prices" aria-label="Стартовые цены популярных услуг">
+            <h2>Популярные услуги</h2>
+            <div className="hero-price-list">
+              {[0,2,5,7].map(i=><div key={i} className="hero-price"><span>{offers[i][1]}</span><strong>от {money(offers[i][2])}</strong></div>)}
+            </div>
+            <a className="hero-catalogue-link" href="#studio">Все услуги и цены →</a>
+          </div>
         </section>
+        <Studio />
         <section id="courses">
-          <p className="eyebrow">01 / ПРОГРАММЫ</p><h2>Выбери своё направление</h2><p className="muted">Курсы готовятся к запуску; оплата пока недоступна.</p>
+          <p className="eyebrow">ART VISION | АКАДЕМИЯ НЕЙРОСЕТЕЙ</p><h2>Обучение и курсы</h2><p className="lead">Практические программы по нейросетям, дизайну, Telegram-ботам и автоматизации.</p><p className="muted">Курсы готовятся к запуску; оплата пока недоступна.</p>
           <div className="grid">
             {courses.map((c, i) => <article key={c[0]} className={i === 4 ? 'pro' : ''}>
               <div className="number">{c[0]} / {i === 4 ? 'ПОЛНЫЙ ПАКЕТ' : 'КУРС'}</div><h3>{c[1]}</h3><p>{c[3]}</p>
@@ -239,13 +263,12 @@ function App() {
           </div>
         </section>
         <section id="about" className="about">
-          <div><p className="eyebrow">02 / НАЧНИ БЕСПЛАТНО</p><h2>Первый шаг — без оплаты</h2><p>Бесплатный урок и 10 готовых промптов доступны через бота академии после проверки подписки на канал.</p><a className="primary" href={freeBot}>Открыть Telegram ↗</a></div>
+          <div><h2>Первый шаг — без оплаты</h2><p>Бесплатный урок и 10 готовых промптов доступны через бота академии после проверки подписки на канал.</p><a className="primary" href={freeBot}>Открыть Telegram ↗</a></div>
           <div className="big">10<span>готовых промптов</span></div>
         </section>
-        <Studio />
         <LegalSection />
       </main>
-      <footer>© 2026 ART VISION · Академия нейросетей</footer>
+      <footer>© 2026 ART VISION STUDIO · <a href={emailLink}>{seller.email}</a></footer>
       {selected && <div className="overlay" onClick={() => setSelected(null)}>
         <section role="dialog" aria-modal="true" aria-label={selected[1]} className="modal" onClick={e => e.stopPropagation()}>
           <button className="close" aria-label="Закрыть" onClick={() => setSelected(null)}>×</button>
