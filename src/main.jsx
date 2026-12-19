@@ -27,7 +27,7 @@ const offers = [
   ['Сайты','Сайт на React',30000,'Многостраничный сайт компании с каталогом и навигацией.'],
   ['Сайты','Интернет-магазин',50000,'Каталог товаров, корзина и оформление заказов.'],
   ['Приложения','Веб-приложение',50000,'Личный кабинет, панель управления или сервис для команды.'],
-  ['Приложения','Мобильное приложение',80000,'Приложение для iOS или Android. Платформу и функции согласуем до начала работ.'],
+  ['Приложения','Мобильное приложение (iOS / Android)',80000,'Разработка приложений для iPhone и Android. Функции, платформы, тестирование и условия публикации согласуем отдельно.'],
   ['Telegram','Telegram-бот под ключ',10000,'Меню, ответы на вопросы и приём заявок в чате.'],
   ['Telegram','Telegram Mini App',30000,'Интерфейс внутри Telegram для записи, заказов или выбора услуг.'],
   ['Автоматизация','Автоматизация продаж',25000,'Маршрут заявки от первого обращения до передачи менеджеру.'],
@@ -57,6 +57,19 @@ footer a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:850px){.hero.studio-hero{grid-template-columns:minmax(0,1fr);gap:22px}.studio-hero h1{font-size:clamp(38px,8.5vw,65px)}.hero-prices{max-width:none}.hero-price-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.hero-price{flex-direction:column;align-items:flex-start;gap:4px;padding:11px 0}}
 @media(max-width:520px){header nav{justify-content:flex-start!important;row-gap:8px;column-gap:13px}.studio-hero{padding:30px 0 16px}.studio-hero h1{font-size:clamp(34px,10vw,49px);line-height:1.04}.studio-hero .lead{font-size:16px}.studio-hero .actions{margin-top:22px;gap:8px}.studio-hero .actions a{padding:12px 14px;flex:auto}.hero-prices{padding:16px}.hero-price{min-width:0}.hero-price span{font-size:13px}.hero-price strong{font-size:15px}.hero-catalogue-link{margin-top:12px}#studio{padding-top:25px}}
 #portfolio{scroll-margin-top:24px}
+.mobile-work{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;margin:18px 0 26px}
+.mobile-example{padding:0;overflow:hidden;background:#1a1626;border:1px solid #423653;border-radius:20px;min-width:0}
+.mobile-example .app-preview{padding:24px;min-width:0}
+.av-preview{background:#12141d;color:#eef0f8}.care-preview{background:#f3f1e7;color:#264437}
+.mock-top{font-weight:800;font-size:15px;letter-spacing:1.2px;display:flex;justify-content:space-between;margin-bottom:12px}.mock-top span{font-size:10px;font-weight:600;opacity:.8}
+.mock-card{border:1px solid #5b4b8a;border-radius:15px;background:#30234e;padding:15px;color:#eee8ff;min-width:0}
+.mock-card small,.mock-card strong{display:block}.mock-card strong{font-size:25px;margin-top:3px;letter-spacing:-.7px}
+.mock-bars{display:flex;height:53px;align-items:flex-end;gap:8px;margin-top:12px}.mock-bars i{flex:1;background:#b1a2ff;border-radius:4px 4px 1px 1px}
+.mock-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid #4f406c;font-size:13px}.mock-row strong{white-space:nowrap}
+.care-preview .mock-card{background:#244c3c;color:#fff;border-color:#244c3c}.care-preview .mock-row{border-color:#d5dcce}
+.mock-dates{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}.mock-dates span{background:#ffffff17;color:#e5eedc;border-radius:6px;padding:4px 0;text-align:center;font-size:9px}.mock-dates b{display:block;font-size:14px}.mock-dates span:nth-child(3){background:#d7e6be;color:#1c3426}
+@media(max-width:520px){.mobile-example .app-preview{padding:16px}.mock-card strong{font-size:22px}.mock-row{font-size:12px}}
+
 .worklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;margin:26px 0}
 .example{display:flex;flex-direction:column;background:#1a1626;border-radius:20px;overflow:hidden;border:1px solid #423653}
 .example img{width:100%;display:block;aspect-ratio:2/1;object-fit:cover;transition:filter .25s}
@@ -137,7 +150,7 @@ function Studio(){
     <div id="portfolio" className="flow">
       <p className="eyebrow">ПОРТФОЛИО</p>
       <h2>Наши работы</h2>
-      <p className="muted">Четыре демо-проекта. Попробуйте выбрать номер, собрать заказ или рассчитать стоимость ремонта. Заявки и платежи отключены.</p>
+      <p className="muted">Четыре демосайта и два интерактивных мобильных веб-демо. Попробуйте основные сценарии; реальные заявки и платежи отключены.</p>
       <div className="worklist">
         {[
           ['apex','APEX','Автосервис','Выберите работы, посмотрите смету и попробуйте записаться на сервис.'],
@@ -152,6 +165,12 @@ function Studio(){
         </div>)}
       </div>
 
+      <h3 id="mobile-apps">Мобильные приложения для iOS и Android</h3>
+      <p className="muted">Интерактивные веб-демо мобильных интерфейсов. Установка из App Store и Google Play пока не предусмотрена.</p>
+      <div className="mobile-work">
+        <article className="mobile-example"><div className="app-preview av-preview" aria-hidden="true"><div className="mock-top">ART VISION <span>BUSINESS</span></div><div className="mock-card"><small>Получено по заказам</small><strong>27 000 ₽</strong><div className="mock-bars">{[38,52,32,68,46,87,72].map((h,i)=><i key={i} style={{height:h+'%'}}/>)}</div></div><div className="mock-row"><span>Сайт для кафе</span><strong>30 000 ₽</strong></div><div className="mock-row"><span>Telegram-бот</span><strong>18 000 ₽</strong></div></div><div className="workbody"><p className="eyebrow">CRM для бизнеса</p><h3>ART VISION Business</h3><p className="muted">Управление заказами и клиентами, статусы оплаты и расчёт стоимости.</p><div className="worklinks"><a href="/apps/business/">Открыть демо</a><a href="#estimate" onClick={()=>setBrief(prev=>({...prev,task:'Хочу приложение для учёта заказов и клиентов.'}))}>Заказать похожее</a></div></div></article>
+        <article className="mobile-example"><div className="app-preview care-preview" aria-hidden="true"><div className="mock-top">FORMA <span>CARE</span></div><div className="mock-card"><small>Онлайн-запись</small><strong>Время для себя.</strong><div className="mock-dates">{['ПН','ВТ','СР','ЧТ','ПТ','СБ'].map((d,i)=><span key={d}>{d}<b>{i+21}</b></span>)}</div></div><div className="mock-row"><span>Стрижка и укладка</span><strong>2 500 ₽</strong></div><div className="mock-row"><span>Маникюр</span><strong>2 200 ₽</strong></div></div><div className="workbody"><p className="eyebrow">Онлайн-запись</p><h3>FORMA Care</h3><p className="muted">Выбор услуг, даты и свободного времени, подтверждение и отмена записи.</p><div className="worklinks"><a href="/apps/booking/">Открыть демо</a><a href="#estimate" onClick={()=>setBrief(prev=>({...prev,task:'Хочу мобильное приложение для онлайн-записи.'}))}>Заказать похожее</a></div></div></article>
+      </div>
       <div className="samples">
         <a href="#courses"><strong>Сайт академии на React ↗</strong><small>Посмотрите каталог и откройте программу любого курса.</small></a>
         <a href={freeBot}><strong>Telegram-бот академии ↗</strong><small>Пройдите проверку подписки и получите бесплатный урок.</small></a>
@@ -239,13 +258,13 @@ function App() {
         <section className="hero studio-hero">
           <div>
             <h1>Цифровые решения <em>для бизнеса.</em></h1>
-            <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения. Автоматизируем продажи и разрабатываем дизайн.</p>
+            <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения для iPhone и Android. Автоматизируем продажи и разрабатываем дизайн.</p>
             <div className="actions"><a className="primary" href="#studio">Рассчитать проект</a><a className="outline" href="#portfolio">Смотреть портфолио</a></div>
           </div>
           <div className="hero-prices" aria-label="Стартовые цены популярных услуг">
             <h2>Популярные услуги</h2>
             <div className="hero-price-list">
-              {[0,2,5,7].map(i=><div key={i} className="hero-price"><span>{offers[i][1]}</span><strong>от {money(offers[i][2])}</strong></div>)}
+              {[0,2,5,4].map(i=><div key={i} className="hero-price"><span>{offers[i][1]}</span><strong>от {money(offers[i][2])}</strong></div>)}
             </div>
             <a className="hero-catalogue-link" href="#studio">Все услуги и цены →</a>
           </div>
