@@ -38,7 +38,21 @@ const offers = [
   ['Поддержка','Техническое обслуживание',3000,'Проверка работы проекта и исправление ошибок. Объём работ согласуем заранее.']
 ];
 const groups = [...new Set(offers.map(o=>o[0]))];
-const studioCss = `
+const studioCss = `#portfolio{scroll-margin-top:24px}
+.worklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:22px;margin:26px 0}
+.example{display:flex;flex-direction:column;background:#1a1626;border-radius:20px;overflow:hidden;border:1px solid #423653}
+.example img{width:100%;display:block;aspect-ratio:2/1;object-fit:cover;transition:filter .25s}
+.example img:hover{filter:brightness(1.13)}
+.workbody{padding:clamp(16px,2vw,26px);display:flex;flex-direction:column;flex:1}
+.workbody .eyebrow{margin:0 0 7px;text-transform:uppercase}
+#studio .workbody h3{margin:0;font-size:30px}
+.workbody .muted{margin:8px 0 22px}
+.worklinks{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px}
+.worklinks a{flex:auto;text-align:center;padding:11px 12px;border:1px solid #836ead;border-radius:12px;font-size:15px;font-weight:bold}
+.worklinks a:first-child{background:#c1a8ff;color:#160f22}
+.worklinks a:hover{background:#eee5ff;color:#160f22}
+@media(max-width:500px){header nav{justify-content:flex-start;gap:8px 14px}}
+
 #studio{scroll-margin-top:12px}
 #studio .catalogue{display:grid;grid-template-columns: minmax(0,1.65fr) minmax(290px,1fr);gap:32px;align-items:start}
 #studio summary{font-size:clamp(19px,2vw,24px)}
@@ -102,7 +116,24 @@ function Studio(){
         <details><summary>Письмо не открылось?</summary><p>Скопируйте текст и отправьте на <a href={emailLink}>{seller.email}</a>.</p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',userSelect:'all'}}>{body}</p></details>
       </aside>
     </div>
-    <div className="flow"><h3>Примеры наших работ</h3>
+    <div id="portfolio" className="flow">
+      <p className="eyebrow">ПОРТФОЛИО</p>
+      <h2>Наши работы</h2>
+      <p className="muted">Четыре демо-проекта. Попробуйте выбрать номер, собрать заказ или рассчитать стоимость ремонта. Заявки и платежи отключены.</p>
+      <div className="worklist">
+        {[
+          ['apex','APEX','Автосервис','Выберите работы, посмотрите смету и попробуйте записаться на сервис.'],
+          ['forma','FORMA','Интернет-магазин мебели','Подберите мебель, соберите корзину и выберите способ получения.'],
+          ['hotel','Тихая бухта','Бутик-отель','Укажите даты и число гостей, чтобы узнать стоимость проживания.'],
+          ['zhar','ЖАР','Ресторан','Забронируйте столик в деморежиме или соберите заказ с доставкой.']
+        ].map(([slug,name,kind,desc])=><div className="example" key={slug}>
+          <a href={'/'+slug+'/'} aria-label={'Открыть '+name}><img loading="lazy" src={'/'+slug+'/cover.webp'} alt={kind}/></a>
+          <div className="workbody"><p className="eyebrow">{kind}</p><h3>{name}</h3><p className="muted">{desc}</p>
+          <div className="worklinks"><a href={'/'+slug+'/'}>Посмотреть сайт</a>
+          <a href="#estimate" onClick={()=>setBrief(prev=>{const t='Хочу похожий сайт — '+name+'.';return {...prev,task:prev.task.replace(/^Хочу похожий сайт — [^\n]+\.\s*/,'').trim()?t+'\n'+prev.task.replace(/^Хочу похожий сайт — [^\n]+\.\s*/,''):t}})}>Заказать похожий</a></div></div>
+        </div>)}
+      </div>
+
       <div className="samples">
         <a href="#courses"><strong>Сайт академии на React ↗</strong><small>Посмотрите каталог и откройте программу любого курса.</small></a>
         <a href={freeBot}><strong>Telegram-бот академии ↗</strong><small>Пройдите проверку подписки и получите бесплатный урок.</small></a>
@@ -183,7 +214,7 @@ function App() {
     <>
       <header>
         <a className="brand" href="#home">ART<span>VISION</span><small>АКАДЕМИЯ НЕЙРОСЕТЕЙ</small></a>
-        <nav><a href="#studio">Услуги</a><a href="#courses">Курсы</a><a href="#about">Об академии</a><a href="#details">Контакты</a></nav>
+        <nav><a href="#portfolio">Наши работы</a><a href="#studio">Услуги</a><a href="#courses">Курсы</a><a href="#about">Об академии</a><a href="#details">Контакты</a></nav>
         <a className="outline" href={bot}>Telegram ↗</a>
       </header>
       <main id="home">

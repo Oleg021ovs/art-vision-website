@@ -1,0 +1,37 @@
+import React,{useState,useRef} from 'react'
+import {createRoot} from 'react-dom/client'
+const services=[
+['Техобслуживание',2500,'Замена моторного масла и масляного фильтра, проверка уровней жидкостей.','M4 10h15l4 4 11-5 2 3-10 10v6H6L2 17l5-3m4-4V6m-5 0h10M9 19h11M35 21q-5 7 0 7t0-7Z'],
+['Диагностика',1500,'Считывание кодов ошибок, проверка датчиков и расшифровка результатов.','M7 25V6h26v19M3 25h34l-3 5H6Zm8-9h5l3-6 3 11 3-5h4'],
+['Тормозная система',2200,'Замена колодок на одной оси, осмотр дисков и направляющих суппортов.','M34 20a14 14 0 1 1-15-16v7a7 7 0 1 0 8 9ZM23 3q11 1 13 13h-7q-2-5-6-6ZM20 16a2 2 0 1 0 .1 0M10 15l1-2m0 12 1 1m8 2h2'],
+['Подвеска',1800,'Проверка люфтов, амортизаторов, шаровых опор и состояния сайлентблоков.','M12 5h16M20 5v5M12 12l16-3m-16 8 16-3m-16 8 16-3m-16 8 16-3M20 27v3m0 0a3 3 0 1 0 .1 0M15 12v13m10-15v14'],
+['Двигатель',3500,'Замер компрессии в цилиндрах и проверка двигателя на утечки масла.','M7 14h5l3-5h11l3 5v3h4l2-4h2v15h-3l-2-4h-3v5H15l-4-5H7ZM20 9V5m-6 0h12M7 20H3m0-5v10m19-12-5 6h6l-4 6'],
+['Шиномонтаж',3200,'Снятие, монтаж и балансировка четырёх колёс до R17 включительно.','M35 18a15 15 0 1 1-30 0 15 15 0 1 1 30 0M30 18a10 10 0 1 1-20 0 10 10 0 1 1 20 0M20 8v10l10-2m-10 2 6 8m-6-8-6 8m6-8-10-2']]
+const paths={calendar:'M6 4h28v29H6ZM6 13h28M13 1v7m14-7v7M13 21l5 5 10-10',plus:'M8 18h24M20 6v24',check:'M6 18l9 9L34 8',menu:'M3 11h34M3 24h34',close:'M8 6l24 24M8 30 32 6',clock:'M35 18a15 15 0 1 1-30 0 15 15 0 1 1 30 0M20 9v10l6 3'}
+function Icon({d}){return <svg viewBox="0 0 40 37" aria-hidden="true"><path d={paths[d]||d}/></svg>}
+function Logo(){return <a href="#top" className="logo" aria-label="APEX, в начало"><i/>APEX</a>}
+const money=x=>x.toLocaleString('ru-RU')+' ₽'
+const times=['09:00','10:30','12:00','13:30','15:00','16:30','18:00']
+function dates(){let a=new Date(),msk=new Date(a.toLocaleString('en-US',{timeZone:'Europe/Moscow'}));return Array.from({length:7},(_,i)=>{let b=new Date(msk); b.setDate(b.getDate()+i+1);return b.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'})})}
+function App(){
+ const [ids,set]=useState([]),[menu,M]=useState(false),[step,S]=useState(0),[days,D]=useState([]),[day,Y]=useState(''),[time,T]=useState(''),[car,C]=useState(''),[saved,B]=useState(null),dialog=useRef()
+ const total=ids.reduce((sum,id)=>sum+services[id][1],0)
+ function toggle(i){set(ids.includes(i)?ids.filter(x=>x!==i):[...ids,i])}
+ function book(){M(false);S(ids.length?1:0);let ds=dates();D(ds);if(!ds.includes(day)){Y(ds[0]);T('')}dialog.current.showModal()}
+ function next(s){S(s);dialog.current.scrollTop=0}
+ function done(e){e.preventDefault();B({day,time,car:car.trim(),items:ids.map(i=>services[i][0]),total});next(2)}
+ return <><section id="top"><header><div className="wrap bar"><Logo/><nav className={menu?'open':''} onClick={()=>M(false)}><a href="#services">Услуги и цены</a><a href="#about">О сервисе</a><a href="#faq">Вопросы</a></nav><button className="outline" onClick={book}>Записаться</button><button aria-label="Меню" aria-expanded={menu} className="burger" onClick={()=>M(!menu)}><Icon d={menu?'close':'menu'}/></button></div></header>
+<div className="wrap hero"><small>Независимый автосервис</small><h1>Автосервис<br/>в Краснодаре<em>.</em></h1><p>Диагностика, обслуживание и ремонт<br/>европейских и азиатских автомобилей.</p><button className="hot" onClick={book}><Icon d="calendar"/>Записаться онлайн</button><div className="hours"><Icon d="clock"/>Ежедневно с 9:00 до 20:00</div></div></section>
+<main id="services" className="wrap"><small>Прайс-лист</small><h2>Услуги и цены</h2><p>Выбери работы для расчёта. Цены в демоверсии указаны без запчастей.</p>
+<div className="grid">{services.map(([title,cost,desc,icon],i)=><button key={i} className="service" aria-pressed={ids.includes(i)} onClick={()=>toggle(i)}><Icon d={icon}/><span className="mark"><Icon d={ids.includes(i)?'check':'plus'}/></span><strong>{title}</strong><span>{desc}</span><b>от {money(cost)}</b></button>)}</div>
+<div className="summary"><div aria-live="polite">{ids.length?'Выбрано услуг — '+ids.length:'Стоимость работ'}<strong>{ids.length?'от '+money(total):'Выбери услуги'}</strong></div><button className="hot" onClick={book}>Выбрать время</button></div>
+{saved&&<aside><b>Тестовая запись · {saved.day} в {saved.time}</b><p>{saved.car} · {saved.items.join(', ')} · от {money(saved.total)}</p><button onClick={()=>B(null)}>Удалить запись</button></aside>}</main>
+<section id="about"><div className="wrap"><small>О сервисе APEX</small><h2>Как проходит визит</h2><div className="process">{[['Приёмка','Мастер уточняет симптомы и вместе с тобой осматривает автомобиль.'],['Согласование','После диагностики ты получаешь смету с ценами на работы и детали. Решение за тобой.'],['Выдача','Мастер показывает заменённые детали и объясняет, что проверить при следующем визите.']].map(([a,b])=><article key={a}><strong>{a}</strong><p>{b}</p></article>)}</div></div></section>
+<section id="faq" className="wrap"><h2>Частые вопросы</h2>{[['Что входит в стоимость?','В калькуляторе указана минимальная стоимость работ. Детали, масла и другие расходные материалы рассчитываются отдельно.'],['Что выбрать, если не знаю причину поломки?','Начни с диагностики. Если при торможении появился скрежет или педаль проваливается, не продолжай движение, вызови эвакуатор.'],['Можно ли записаться на самом деле?','Это демонстрационный проект студии ART VISION. Все слоты условные. Запись видна только на этой странице до её обновления.']].map(([a,b])=><details key={a}><summary>{a}<Icon d="plus"/></summary><p>{b}</p></details>)}</section>
+<footer><div className="wrap bar"><Logo/><span>Демо автосервиса</span></div></footer>
+<dialog ref={dialog} aria-labelledby="heading" onClose={()=>document.body.style.overflow=''}><button className="close" aria-label="Закрыть" onClick={()=>dialog.current.close()}><Icon d="close"/></button><small>Демо · ART VISION</small><h2 id="heading">{['Выбери услуги','Дата и время','Запись создана'][step]}</h2><p>Это пример записи. Данные не отправляются в сервис.</p>
+{step===0&&<>{services.map(([a,b],i)=><button key={i} className="row" aria-pressed={ids.includes(i)} onClick={()=>toggle(i)}><Icon d={ids.includes(i)?'check':'plus'}/>{a}<b>от {money(b)}</b></button>)}<button className="hot" disabled={!ids.length} onClick={()=>next(1)}>Выбрать время{total?' · от '+money(total):''}</button></>}
+{step===1&&<form onSubmit={done}><button type="button" className="edit" onClick={()=>next(0)}>Изменить услуги</button><p>{ids.map(i=>services[i][0]).join(', ')} · от {money(total)}</p><label>Марка и модель<input placeholder="Например, Audi A6" required pattern=".*\S.*" maxLength="60" value={car} onChange={e=>C(e.target.value)}/></label>
+<label>Дата визита<select value={day} onChange={e=>{Y(e.target.value);T('')}}>{days.map(d=><option key={d}>{d}</option>)}</select></label><b>Время по Москве</b><div className="slots">{times.map(t=><button type="button" key={t} aria-pressed={time===t} onClick={()=>T(t)}>{t}</button>)}</div><button className="hot" disabled={!time||!car.trim()}>Создать тестовую запись</button></form>}
+{step===2&&saved&&<><aside><strong>{saved.day} в {saved.time}</strong><p>{saved.car}<br/>{saved.items.join(', ')}</p><b>Работы от {money(saved.total)}</b></aside><p>Запись исчезнет при обновлении страницы.</p><button className="hot" onClick={()=>dialog.current.close()}>Готово</button></>}</dialog></>}
+createRoot(document.getElementById('root')).render(<App/>)
