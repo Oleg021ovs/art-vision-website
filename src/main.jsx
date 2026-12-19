@@ -16,7 +16,7 @@ const freeBot = bot + '?start=free';
 const seller = {
   name: 'Самойленко Олег Владимирович',
   inn: '231295494052',
-  email: 'olaggg-93so@yandex.ru'
+  email: 'info@artvisionai.ru'
 };
 const emailLink = 'mailto:' + seller.email;
 const total = courses.slice(0, 4).reduce((sum, course) => sum + course[2], 0);
