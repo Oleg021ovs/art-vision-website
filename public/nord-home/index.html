@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NORD HOME — дизайнерская мебель</title>
+<meta name="description" content="Демо-магазин мебели NORD HOME от ART VISION STUDIO. Диваны, кресла и столы для дома.">
+<link rel="stylesheet" href="/nord-home/style.css"><script defer src="/nord-home/app.js"></script>
+</head><body>
+<header>
+<button class="menu" data-act="menu" aria-label="Меню" data-icon="menu"></button>
+<a class="brand" href="#">NORD HOME</a>
+<nav><a href="#catalog" data-act="all">Каталог</a><button data-act="about">О бренде</button><button data-act="delivery">Доставка и оплата</button></nav>
+<div class="tools"><button data-act="search" aria-label="Поиск" data-icon="search"></button><button data-act="likes" aria-label="Избранное" data-icon="heart"></button><button data-act="cart" aria-label="Корзина"><span data-icon="bag"></span><span id="count">0</span></button></div>
+</header>
+<main><section class="hero">
+<div class="copy"><div class="eyebrow">Новая коллекция</div><h1>Мебель с<br>характером</h1>
+<a class="cta" href="#catalog" data-act="all">Смотреть каталог <span data-icon="arrow"></span></a></div>
+<button class="hot" data-act="detail" data-id="2" aria-label="Посмотреть кресло" data-icon="plus"></button>
+</section>
+<section id="catalog">
+<div class="heading"><h2>Каталог</h2><div id="filters"></div></div>
+<div id="find" hidden><span data-icon="search"></span><input id="query" type="search" aria-label="Поиск по каталогу" placeholder="Название, материал или цвет"><button data-act="clear" aria-label="Закрыть поиск" data-icon="x"></button></div>
+<div id="products"></div>
+</section></main>
+<footer><div><a class="brand" href="#">NORD HOME</a><p>Демомагазин от ART VISION STUDIO</p></div><div><button data-act="about">О бренде</button><button data-act="delivery">Доставка и оплата</button><button data-act="admin">Демо-админка</button></div><p>Тестовый режим. Оплата и доставка отключены.<br>Данные заказов остаются в вашем браузере.</p></footer>
+<dialog aria-labelledby="dialogTitle"></dialog>
+</body></html>
