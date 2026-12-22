@@ -18,7 +18,7 @@ nav{gap:3vw;position:absolute;left:50%;transform:translateX(-50%);white-space:no
 .tools button{min-height:44px;gap:7px}
 #count{background:var(--ink);border-radius:50%;min-width:20px;padding:0 3px;color:white;font-size:11px;line-height:20px}
 .menu{display:none}
-.hero{background:linear-gradient(90deg,rgba(42,22,9,.53),rgba(40,20,6,.25) 39%,transparent 62%),url(assets/home.webp) center/cover;position:relative;height:max(430px,39vw);display:flex;align-items:center;color:#fffaf0;padding:0 var(--g)}
+.hero{background:linear-gradient(90deg,rgba(15,13,12,.78),rgba(15,13,12,.48) 32%,transparent 73%),url(assets/home-italia.webp) center/cover;position:relative;height:max(430px,39vw);display:flex;align-items:center;color:#fffaf0;padding:0 var(--g)}
 .eyebrow{display:flex;align-items:center;gap:15px;text-transform:uppercase;letter-spacing:.21em;font-size:clamp(11px,.88vw,16px);font-weight:700}
 .eyebrow:before{content:'';width:38px;height:1px;background:currentColor}
 h1,h2,#dialogTitle{font:400 7.65vw/.89 Cormorant,Georgia,serif;letter-spacing:-.043em}
@@ -28,7 +28,7 @@ h1{margin:1.5vw 0 2.85vw;font-size:max(76px,7.65vw)}
 .hero .cta{display:inline-flex;background:var(--paper);color:var(--ink);font-weight:700;min-height:clamp(52px,4vw,70px)}
 .hero .cta:hover{background:#f3dcc3}
 [data-icon=arrow] svg{width:32px}
-.hot{position:absolute;left:76%;top:58%;border-radius:50%;background:#fffcf5;color:#422f1f;padding:9px;box-shadow:0 0 0 9px #fff3;transition:transform .25s}
+.hot{position:absolute;left:71%;top:68%;border-radius:50%;background:#fffcf5;color:#422f1f;padding:9px;box-shadow:0 0 0 9px #fff3;transition:transform .25s}
 .hot:hover{transform:scale(1.12)}
 #catalog{padding:4vw var(--g) 7vw;min-height:50vh}
 h2{font-size:clamp(49px,4.7vw,100px);line-height:1}
@@ -81,15 +81,13 @@ label input,label select{margin-top:5px}
 .panel h3{font-size:21px}
 .order{display:grid;gap:10px;overflow-wrap:anywhere}
 @media(max-width:950px){
-nav{display:none}.menu{display:block}.brand{margin-right:auto}header{gap:18px}.tools{gap:18px}.hero{background-position:58% center}.hot{left:80%}
+nav{display:none}.menu{display:block}.brand{margin-right:auto}header{gap:18px}.tools{gap:18px}.hero{background-position:63% center}.hot{left:73%}
 #products{grid-template-columns:repeat(2,1fr);column-gap:18px}.heading{margin-bottom:26px}#catalog{padding-block:40px 65px}
 }
 @media(max-width:700px){
 :root{font-size:14px;--g:4.5vw}header{height:65px;gap:12px}.brand{font-size:18px;letter-spacing:.035em}.tools{gap:13px}.tools button{gap:3px}svg{width:21px;height:21px}#count{min-width:16px;line-height:16px;font-size:10px}
-.hero{height:clamp(510px,126vw,620px);background:linear-gradient(150deg,#3519089c,transparent 58%),url(assets/home.webp) 86% bottom/auto 75% no-repeat;background-color:#ae774e;align-items:start;padding-top:38px;isolation:isolate}
-.hero:before{content:'';position:absolute;inset:0;background:url(assets/home.webp) 69% 0/auto 175%;mask-image:linear-gradient(#000 26%,transparent 47%);z-index:-2}
-.hero:after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,#361703aa 5%,transparent 62%);z-index:-1}
-h1{font-size:clamp(59px,14vw,79px);margin:14px 0 24px}.eyebrow{font-size:10px}.hero .cta{min-height:44px;padding:11px 17px;gap:20px;font-size:13px}.hot{left:68%;top:69%;padding:7px}
+.hero{height:clamp(510px,126vw,620px);background:linear-gradient(180deg,rgba(20,18,16,.91) 0%,rgba(20,18,16,.54) 36%,transparent 75%),url(assets/home-italia.webp) 67% center/cover no-repeat;background-color:#24211e;align-items:start;padding-top:38px;isolation:isolate}
+h1{font-size:clamp(59px,14vw,79px);margin:14px 0 24px}.eyebrow{font-size:10px}.hero .cta{min-height:44px;padding:11px 17px;gap:20px;font-size:13px}.hot{left:68%;top:68%;padding:7px}
 .heading{align-items:flex-start;flex-direction:column;margin-bottom:20px}h2{font-size:44px}#filters{gap:6px}#filters button{padding:8px 14px;font-size:13px}
 #catalog{padding-block:30px 45px}#products{gap:26px 12px}.photo{aspect-ratio:1;margin-bottom:9px}.product strong,.product .price{font-size:14px;padding-right:0}.product .price{font-size:13px;padding-right:30px}.heart,.add{width:32px;height:32px;right:2px;top:2px}.add{top:auto;bottom:-6px;right:0}.add svg,.heart svg{width:18px;height:18px}.panel,.top{padding:20px}.panel{padding-bottom:40px}footer{align-items:start;flex-direction:column;gap:12px;padding-block:32px}
 }

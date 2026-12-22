@@ -17,7 +17,7 @@ try{db=JSON.parse(localStorage.getItem('nord-home-1'))||db}catch{persist=false}
 const save=()=>{try{localStorage.setItem('nord-home-1',JSON.stringify(db))}catch{persist=false}render()};
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const money=n=>n.toLocaleString('ru-RU')+' ₽', get=id=>db.items.find(p=>p.id===id);
-const img=p=>'<img alt="'+escapeText(p.name)+'" src="/nord-home/assets/'+p.id+'.webp">';
+const img=p=>'<img alt="'+escapeText(p.name)+'" src="/nord-home/assets/'+p.id+'-italia.webp">';
 const list=()=>db.items.filter(p=>db.cart[p.id]);
 const total=()=>list().reduce((s,p)=>s+p.price*db.cart[p.id],0);
 const btn=(a,t,c='',id='')=>`<button data-act="${a}" data-id="${id}" class="${c}">${t}</button>`;
@@ -27,7 +27,7 @@ let category='Все',favorites=false;
 function render(){
  $('#count').textContent=Object.values(db.cart).reduce((a,b)=>a+b,0);
  $('[data-act=likes]').classList.toggle('liked',!!db.likes.length);
- $('.hot').setAttribute('aria-label','Посмотреть '+get(2).name);
+ $('.hot').setAttribute('aria-label','Посмотреть '+get(1).name);
  $('#catalog h2').textContent=favorites?'Избранное':'Каталог';
  $('#filters').innerHTML=favorites?btn('browse','Весь каталог'):['Все','Диваны','Кресла','Столы'].map(c=>btn('filter',c,c===category?'active':'')).join('');
  const q=$('#query').value.trim().toLowerCase();
@@ -93,7 +93,7 @@ document.addEventListener('click',e=>{
  const a=target.dataset.act,id=Number(target.dataset.id);
  switch(a){
  case 'menu':show('Меню',btn('browse','Каталог','cta')+btn('about','О бренде')+btn('delivery','Доставка и оплата')+btn('admin','Демо-админка'));break;
- case 'about':show('О бренде','<h3>NORD HOME</h3><p>Мы собираем мебель для спокойных интерьеров. В этой коллекции мягкие линии диванов и кресел сочетаются с простыми формами столов из дуба и ореха.</p><p>Демонстрационный проект ART VISION STUDIO. Ассортимент, цены и характеристики приведены для примера.</p>'+btn('browse','В каталог','cta'));break;
+ case 'about':show('О бренде','<h3>NORD HOME</h3><p>Коллекция вдохновлена современным итальянским дизайном: скульптурные формы, выразительные фактуры, благородное дерево и изысканная палитра.</p><p>Демонстрационный проект ART VISION STUDIO. Ассортимент, цены и характеристики приведены для примера.</p>'+btn('browse','В каталог','cta'));break;
  case 'delivery':show('Доставка и оплата',notice()+'<p>В тестовой корзине можно выбрать бесплатную курьерскую доставку или самовывоз. Платёжные реквизиты и адрес не требуются.</p><p>Проверить созданный заказ и изменить его статус можно в демо-админке внизу страницы.</p>'+btn('cart','В корзину','cta'));break;
  case 'close':dialog.close();break;
  case 'search':case 'likes':case 'all':case 'browse':case 'clear':

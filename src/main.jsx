@@ -159,7 +159,7 @@ function Studio(){
           ['hotel','Тихая бухта','Бутик-отель','Укажите даты и число гостей, чтобы узнать стоимость проживания.'],
           ['zhar','ЖАР','Ресторан','Забронируйте столик в деморежиме или соберите заказ с доставкой.']
         ].map(([slug,name,kind,desc])=><div className="example" key={slug}>
-          <a href={'/'+slug+'/'} aria-label={'Открыть '+name}><img loading="lazy" src={'/'+slug+'/cover.webp'} alt={kind}/></a>
+          <a href={'/'+slug+'/'} aria-label={'Открыть '+name}><img loading="lazy" src={'/'+slug+(slug==='nord-home'?'/cover-italia.webp':'/cover.webp')} alt={kind}/></a>
           <div className="workbody"><p className="eyebrow">{kind}</p><h3>{name}</h3><p className="muted">{desc}</p>
           <div className="worklinks"><a href={'/'+slug+'/'}>Посмотреть сайт</a>
           <a href="#estimate" onClick={()=>setBrief(prev=>{const t='Хочу похожий сайт — '+name+'.';return {...prev,task:prev.task.replace(/^Хочу похожий сайт — [^\n]+\.\s*/,'').trim()?t+'\n'+prev.task.replace(/^Хочу похожий сайт — [^\n]+\.\s*/,''):t}})}>Заказать похожий</a></div></div>
