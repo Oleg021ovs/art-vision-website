@@ -289,7 +289,7 @@ function App() {
         </section>
         <LegalSection />
       </main>
-      <footer>© 2026 ART VISION STUDIO · <a href={emailLink}>{seller.email}</a></footer>
+      <footer>© 2026 ART VISION STUDIO · <a href={emailLink}>{seller.email}</a> · <a href="/services/">Услуги и цены — текстовая версия</a></footer>
       {selected && <div className="overlay" onClick={() => setSelected(null)}>
         <section role="dialog" aria-modal="true" aria-label={selected[1]} className="modal" onClick={e => e.stopPropagation()}>
           <button className="close" aria-label="Закрыть" onClick={() => setSelected(null)}>×</button>
