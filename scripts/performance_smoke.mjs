@@ -43,7 +43,19 @@ try {
   console.log('PERF',JSON.stringify({path,samples:samples.map(({resources,...s})=>s)}));
  }
 }finally{await browser.close();}
+// Internal project guardrails, not official CWV thresholds. Revisit deliberately if features need more bytes.
+const failures=[];
+for(const {path,samples} of results){
+ const limit=path==='/'?160*1024:20*1024;
+ for(const s of samples){
+  if(s.transfer_bytes>limit)failures.push(path+' transfer '+s.transfer_bytes+' > '+limit);
+ }
+ console.log('BUDGET',path,Math.max(...samples.map(s=>s.transfer_bytes)),limit);
+}
 const assetPaths=['apex/cover.webp','forma/cover.webp','nord-home/cover-italia.webp','hotel/cover.webp','zhar/cover.webp'];
-for(const name of assetPaths){try{const stat=await fs.stat('dist/'+name);console.log('COVER',name,stat.size);}catch(err){console.log('COVER_MISSING',name,err.code);}}
+for(const name of assetPaths){try{const stat=await fs.stat('dist/'+name);console.log('COVER',name,stat.size);if(stat.size>160*1024)failures.push(name+' cover exceeds 160 KiB');}catch(err){console.log('COVER_MISSING',name,err.code);failures.push('Missing cover '+name);}}
 console.log('HOME_RESOURCES',JSON.stringify(results[0].samples[0].resources));
 console.log('Lab only: simulated throttling, Chromium, preview and no real-user metrics. No INP measured.');
+
+if(failures.length){console.error('PERFORMANCE_BUDGET_FAIL',failures.join('; '));process.exitCode=1;}
+else console.log('PERFORMANCE_BUDGET_PASS: initial transfers and portfolio covers');
