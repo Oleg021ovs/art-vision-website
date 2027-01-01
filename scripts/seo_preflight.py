@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Offline SEO smoke check for ART VISION's canonical sitemap pages.
+Run against built dist: python3 scripts/seo_preflight.py dist
+Does not verify live HTTP, JS rendering, crawler access, or Google/Yandex indexing.
+"""
+import argparse
+import json
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+import xml.etree.ElementTree as ET
+
+ORIGIN = "https://artvisionai.ru"
+NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.h1 = 0
+        self.title = ""
+        self.in_title = False
+        self.canonicals = []
+        self.descriptions = []
+        self.robots = []
+        self.links = []
+        self.schemas = []
+        self.schema = None
+        self.lang = ""
+        self.viewport = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "html":
+            self.lang = a.get("lang", "")
+        elif tag == "title":
+            self.in_title = True
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag == "link" and "canonical" in a.get("rel", "").lower().split():
+            self.canonicals.append(a.get("href", ""))
+        elif tag == "a" and a.get("href"):
+            self.links.append(a["href"])
+        elif tag == "script" and a.get("type") == "application/ld+json":
+            self.schema = ""
+        elif tag == "meta":
+            name = a.get("name", "").lower()
+            if name == "description":
+                self.descriptions.append(a.get("content", ""))
+            elif name in ("robots", "googlebot", "bingbot", "yandex"):
+                self.robots.append(a.get("content", "").lower())
+            elif name == "viewport":
+                self.viewport = bool(a.get("content"))
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        elif tag == "script" and self.schema is not None:
+            self.schemas.append(self.schema)
+            self.schema = None
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+        if self.schema is not None:
+            self.schema += data
+
+def check(root):
+    root = Path(root)
+    errors = []
+    results = []
+    sitemap = ET.parse(root / "sitemap.xml").getroot()
+    urls = [x.text.strip() for x in sitemap.findall("s:url/s:loc", NS) if x.text]
+    if not urls or len(set(urls)) != len(urls):
+        errors.append("Sitemap empty or duplicate URLs")
+    robots = (root / "robots.txt").read_text(encoding="utf-8")
+    if not any(line.strip().lower() == ("sitemap: " + ORIGIN + "/sitemap.xml").lower() for line in robots.splitlines()):
+        errors.append("Missing canonical sitemap declaration in robots.txt")
+    if any(line.split("#", 1)[0].strip().lower() == "disallow: /" for line in robots.splitlines()):
+        errors.append("robots.txt contains root disallow; manual review required")
+    titles, descriptions, graph = {}, {}, {}
+    for url in urls:
+        problems = []
+        u = urlsplit(url)
+        if u.scheme != "https" or u.netloc != "artvisionai.ru" or u.query or u.fragment or not u.path.endswith("/") or ".." in u.path.split("/"):
+            errors.append("Unexpected sitemap URL: " + url)
+            continue
+        path = root / u.path.lstrip("/") / "index.html"
+        if not path.is_file():
+            errors.append("Missing HTML: " + url)
+            continue
+        page = Page()
+        page.feed(path.read_text(encoding="utf-8"))
+        page.close()
+        if page.h1 != 1:
+            problems.append("expected exactly one H1 in initial HTML")
+        if page.canonicals != [url]:
+            problems.append("canonical mismatch")
+        if not page.title.strip():
+            problems.append("missing title")
+        elif page.title.strip() in titles:
+            problems.append("duplicate title")
+        else:
+            titles[page.title.strip()] = url
+        if len(page.descriptions) != 1 or not page.descriptions[0].strip():
+            problems.append("missing or duplicate description tag")
+        elif page.descriptions[0].strip() in descriptions:
+            problems.append("duplicate description across pages")
+        else:
+            descriptions[page.descriptions[0].strip()] = url
+        if any("noindex" in value or "none" in value.split(",") for value in page.robots):
+            problems.append("noindex or none directive")
+        if page.lang.lower() != "ru" or not page.viewport:
+            problems.append("missing Russian language or viewport")
+        for value in page.schemas:
+            try:
+                json.loads(value)
+            except ValueError:
+                problems.append("invalid JSON-LD")
+        if not page.schemas:
+            problems.append("no JSON-LD (project-specific requirement)")
+        graph[url] = set()
+        for href in page.links:
+            target = urlsplit(urljoin(url, href))
+            if target.scheme == "https" and target.netloc == "artvisionai.ru":
+                normalized = ORIGIN + target.path
+                if normalized in urls:
+                    graph[url].add(normalized)
+        errors.extend(url + ": " + p for p in problems)
+        results.append((url, not problems))
+    reachable = set()
+    queue = [ORIGIN + "/"]
+    while queue:
+        item = queue.pop()
+        if item in reachable:
+            continue
+        reachable.add(item)
+        queue.extend(graph.get(item, set()) - reachable)
+    for url in urls:
+        if url not in reachable:
+            errors.append("Not linked from homepage through sitemap pages: " + url)
+    return results, errors
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", nargs="?", default="dist")
+    args = parser.parse_args()
+    try:
+        results, errors = check(args.root)
+    except (OSError, ET.ParseError) as exc:
+        print("FAIL:", exc)
+        raise SystemExit(1)
+    for url, ok in results:
+        print("PASS" if ok else "FAIL", url)
+    for error in errors:
+        print("ERROR", error)
+    print(f"{len(results)} pages checked; {len(errors)} errors. Offline smoke check only.")
+    raise SystemExit(bool(errors))
