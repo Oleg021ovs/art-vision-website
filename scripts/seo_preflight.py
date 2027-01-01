@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 
 ORIGIN = "https://artvisionai.ru"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+STUDIO_PHONE = "+79236658021"
 
 class Page(HTMLParser):
     def __init__(self):
@@ -111,11 +112,20 @@ def check(root):
             problems.append("noindex or none directive")
         if page.lang.lower() != "ru" or not page.viewport:
             problems.append("missing Russian language or viewport")
+        if "tel:" + STUDIO_PHONE not in page.links:
+            problems.append("missing clickable studio phone")
+        org_phones = []
         for value in page.schemas:
             try:
-                json.loads(value)
+                data = json.loads(value)
+                if isinstance(data, dict):
+                    for entity in data.get("@graph", [data]):
+                        if entity.get("@type") == "Organization":
+                            org_phones.append(entity.get("telephone"))
             except ValueError:
                 problems.append("invalid JSON-LD")
+        if u.path in ("/", "/about/") and STUDIO_PHONE not in org_phones:
+            problems.append("missing studio telephone in Organization JSON-LD")
         if not page.schemas:
             problems.append("no JSON-LD (project-specific requirement)")
         graph[url] = set()
