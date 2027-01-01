@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/'];
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of [{width:390,height:844}, {width:1440,height:900}]) {
@@ -24,6 +24,9 @@ try {
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://artvisionai.ru'+path,path+' canonical');
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       assert.equal(overflow,false,path+' horizontal overflow at '+viewport.width);
+      assert.ok(await page.locator('a[href="tel:+79236658021"]').count(),path+' clickable studio phone');
+      if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
+      if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
       console.log('PASS',viewport.width,path);
       if (path === '/') {
         const firstService = page.locator('#studio .catalogue input[type=checkbox]').first();
