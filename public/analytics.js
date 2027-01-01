@@ -21,10 +21,17 @@
       var link = event.target.closest && event.target.closest('a[href]');
       if (!link || choice !== 'yes') return;
       var href = link.getAttribute('href') || '';
-      var goal = /^mailto:|^https:\/\/t\.me\//i.test(href) ? 'contact_click'
-        : /^\/(?:apex|forma|hotel|zhar|nord-home|apps\/booking|apps\/business)\/?$/.test(href) ? 'demo_open'
+      // Only event identifiers; never send the link, message, phone or form contents.
+      var channel = /^tel:/i.test(href) ? 'phone_click'
+        : /^mailto:/i.test(href) ? 'email_click'
+        : /^https:\/\/t\.me\//i.test(href) ? 'telegram_click'
         : '';
-      if (goal) window.ym(id, 'reachGoal', goal);
+      if (channel) {
+        window.ym(id, 'reachGoal', 'contact_click');
+        window.ym(id, 'reachGoal', channel);
+      } else if (/^\/(?:apex|forma|hotel|zhar|nord-home|apps\/booking|apps\/business)\/?$/.test(href)) {
+        window.ym(id, 'reachGoal', 'demo_open');
+      }
     });
   }
   function save(value) {
