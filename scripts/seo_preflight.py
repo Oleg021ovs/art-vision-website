@@ -29,6 +29,8 @@ class Page(HTMLParser):
         self.lang = ""
         self.viewport = False
         self.analytics = 0
+        self.icons = []
+        self.site_names = []
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -40,6 +42,8 @@ class Page(HTMLParser):
             self.h1 += 1
         elif tag == "link" and "canonical" in a.get("rel", "").lower().split():
             self.canonicals.append(a.get("href", ""))
+        elif tag == "link" and "icon" in a.get("rel", "").lower().split():
+            self.icons.append((a.get("href"), a.get("type")))
         elif tag == "a" and a.get("href"):
             self.links.append(a["href"])
         elif tag == "script" and a.get("src") == "/analytics.js":
@@ -47,6 +51,8 @@ class Page(HTMLParser):
         elif tag == "script" and a.get("type") == "application/ld+json":
             self.schema = ""
         elif tag == "meta":
+            if a.get("property", "").lower() == "og:site_name":
+                self.site_names.append(a.get("content"))
             name = a.get("name", "").lower()
             if name == "description":
                 self.descriptions.append(a.get("content", ""))
@@ -81,6 +87,13 @@ def check(root):
         errors.append("Missing canonical sitemap declaration in robots.txt")
     if any(line.split("#", 1)[0].strip().lower() == "disallow: /" for line in robots.splitlines()):
         errors.append("robots.txt contains root disallow; manual review required")
+    icon = root / "favicon.svg"
+    if not icon.is_file():
+        errors.append("Missing brand favicon")
+    else:
+        svg = ET.parse(icon).getroot()
+        if svg.tag != "{http://www.w3.org/2000/svg}svg" or svg.get("viewBox") != "0 0 120 120":
+            errors.append("Unexpected brand favicon format")
     titles, descriptions, graph = {}, {}, {}
     for url in urls:
         problems = []
@@ -95,6 +108,10 @@ def check(root):
         page = Page()
         page.feed(path.read_text(encoding="utf-8"))
         page.close()
+        if page.icons != [("/favicon.svg", "image/svg+xml")]:
+            problems.append("missing or inconsistent brand favicon")
+        if page.site_names != ["ART VISION STUDIO"]:
+            problems.append("inconsistent Open Graph site name")
         if page.h1 != 1:
             problems.append("expected exactly one H1 in initial HTML")
         if page.canonicals != [url]:
@@ -120,6 +137,8 @@ def check(root):
         if "tel:" + STUDIO_PHONE not in page.links:
             problems.append("missing clickable studio phone")
         org_phones = []
+        org_identity = []
+        website_identity = []
         for value in page.schemas:
             try:
                 data = json.loads(value)
@@ -127,10 +146,18 @@ def check(root):
                     for entity in data.get("@graph", [data]):
                         if entity.get("@type") == "Organization":
                             org_phones.append(entity.get("telephone"))
+                            org_identity.append((entity.get("@id"), entity.get("name"), entity.get("url")))
+                        elif entity.get("@type") == "WebSite":
+                            website_identity.append((entity.get("@id"), entity.get("name"), entity.get("url")))
             except ValueError:
                 problems.append("invalid JSON-LD")
         if u.path in ("/", "/about/") and STUDIO_PHONE not in org_phones:
             problems.append("missing studio telephone in Organization JSON-LD")
+        if u.path in ("/", "/about/"):
+            if org_identity != [(ORIGIN + "/#studio", "ART VISION STUDIO", ORIGIN + "/")]:
+                problems.append("inconsistent studio entity identity")
+            if website_identity != [(ORIGIN + "/#website", "ART VISION STUDIO", ORIGIN + "/")]:
+                problems.append("inconsistent website entity identity")
         if not page.schemas:
             problems.append("no JSON-LD (project-specific requirement)")
         graph[url] = set()
