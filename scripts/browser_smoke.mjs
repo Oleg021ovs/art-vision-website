@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/'];
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of [{width:390,height:844}, {width:1440,height:900}]) {
@@ -27,6 +27,13 @@ try {
       assert.ok(await page.locator('a[href="tel:+79236658021"]').count(),path+' clickable studio phone');
       if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
       if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
+      if(path === '/guides/website-brief/') {
+        const checks=page.locator('input[type=checkbox]');
+        assert.equal(await checks.count(),12,'guide has twelve items');
+        await checks.first().check();
+        assert.equal(await checks.first().isChecked(),true);
+        await checks.first().uncheck();
+      }
       console.log('PASS',viewport.width,path);
       if (path === '/') {
         const firstService = page.locator('#studio .catalogue input[type=checkbox]').first();
