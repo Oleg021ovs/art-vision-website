@@ -23,3 +23,17 @@ jobs:
         run: npm run build -- --base=/
       - name: Validate built canonical pages
         run: npm run seo:check
+      - name: Install browser test tool (CI only)
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Check mobile and desktop on local preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/av-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/browser_smoke.mjs
