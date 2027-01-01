@@ -52,6 +52,20 @@ try {
     assert.deepEqual(errors, [], 'Browser runtime errors');
     await context.close();
   }
+  // SEO landing content and contacts must be visible even when JS cannot run.
+  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  await staticContext.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  const staticPage=await staticContext.newPage();
+  for(const path of paths){
+    const response=await staticPage.goto(origin+path,{waitUntil:'load'});
+    assert.equal(response.status(),200,path+' no-JS HTTP');
+    assert.equal(await staticPage.locator('h1').count(),1,path+' no-JS H1');
+    assert.equal(await staticPage.locator('h1').isVisible(),true,path+' no-JS visible H1');
+    assert.ok(await staticPage.locator('a[href="tel:+79236658021"]').first().isVisible(),path+' no-JS visible phone');
+    assert.equal(await staticPage.locator('link[rel=canonical]').getAttribute('href'),'https://artvisionai.ru'+path,path+' no-JS canonical');
+    console.log('PASS no-JS',path);
+  }
+  await staticContext.close();
   // Simulated opt-in only, with all third-party traffic intercepted. Never make a phone call or mail request.
   const consentContext = await browser.newContext({viewport:{width:390,height:844}});
   let tagRequests = 0;
