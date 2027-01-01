@@ -25,6 +25,8 @@ try {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
       assert.equal(overflow,false,path+' horizontal overflow at '+viewport.width);
       assert.ok(await page.locator('a[href="tel:+79236658021"]').count(),path+' clickable studio phone');
+      if(path !== '/guides/website-brief/') assert.equal(await page.locator('script[src="/analytics.js"]').count(),1,path+' consent controller present');
+      assert.equal(await page.locator('script[src*="mc.yandex.ru"]').count(),0,path+' no remote analytics on refusal');
       if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
       if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
       if(path === '/guides/website-brief/') {
@@ -50,6 +52,40 @@ try {
     assert.deepEqual(errors, [], 'Browser runtime errors');
     await context.close();
   }
+  // Simulated opt-in only, with all third-party traffic intercepted. Never make a phone call or mail request.
+  const consentContext = await browser.newContext({viewport:{width:390,height:844}});
+  let tagRequests = 0;
+  await consentContext.route('**/*', async route => {
+    const url = route.request().url();
+    if (url.startsWith(origin+'/')) return route.continue();
+    if (url === 'https://mc.yandex.ru/metrika/tag.js') {
+      tagRequests++;
+      return route.fulfill({status:200,contentType:'application/javascript',body:'/* offline analytics stub */'});
+    }
+    return route.abort();
+  });
+  const consentPage = await consentContext.newPage();
+  await consentPage.goto(origin+'/services/hotel-websites/');
+  assert.equal(tagRequests,0,'no analytics before consent');
+  const allow = consentPage.getByRole('button',{name:'Разрешить аналитику'});
+  await allow.click();
+  await consentPage.waitForFunction(()=>typeof window.ym==='function');
+  assert.equal(await consentPage.evaluate(()=>localStorage.getItem('av_analytics_consent_v1')),'yes');
+  const events = await consentPage.evaluate(()=>{
+    const link=document.querySelector('a[href^="tel:"]');
+    link.addEventListener('click',e=>e.preventDefault(),{once:true});
+    link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+    return (window.ym.a||[]).map(args=>Array.from(args)).filter(args=>args[1]==='reachGoal').map(args=>args.slice(2));
+  });
+  assert.deepEqual(events,[['contact_click'],['phone_click']],'only identifiers, no contact details');
+  await consentPage.goto(origin+'/services/catalog-websites/');
+  assert.equal(await consentPage.evaluate(()=>localStorage.getItem('av_analytics_consent_v1')),'yes');
+  await consentPage.getByRole('button',{name:'Настройки cookies'}).click();
+  await Promise.all([consentPage.waitForNavigation(),consentPage.getByRole('button',{name:'Отказаться'}).click()]);
+  assert.equal(await consentPage.evaluate(()=>localStorage.getItem('av_analytics_consent_v1')),'no');
+  assert.equal(await consentPage.locator('script[src*="mc.yandex.ru"]').count(),0);
+  await consentContext.close();
+  console.log('PASS analytics consent, cross-page choice, phone goal (offline stub), withdrawal');
 } finally {
   await browser.close();
 }
