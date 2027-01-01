@@ -1,0 +1,45 @@
+// Run only against the local Vite preview. Never sends a contact request.
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const origin = 'http://127.0.0.1:4173';
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/'];
+const browser = await chromium.launch({ headless: true });
+try {
+  for (const viewport of [{width:390,height:844}, {width:1440,height:900}]) {
+    const context = await browser.newContext({viewport});
+    // Prevent any third-party request, including analytics; do not pretend to consent.
+    await context.route('**/*', route =>
+      route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
+    await context.addInitScript(() => localStorage.setItem('av_analytics_consent_v1', 'no'));
+    const page = await context.newPage();
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const path of paths) {
+      const response = await page.goto(origin + path, {waitUntil:'load'});
+      assert.equal(response.status(),200,path + ' HTTP status');
+      if (path === '/') await page.locator('#studio').waitFor();
+      const heading = page.locator('h1');
+      assert.equal(await heading.count(),1,path + ' one H1');
+      assert.equal(await heading.isVisible(),true,path + ' visible H1');
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://artvisionai.ru'+path,path+' canonical');
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+      assert.equal(overflow,false,path+' horizontal overflow at '+viewport.width);
+      console.log('PASS',viewport.width,path);
+      if (path === '/') {
+        const firstService = page.locator('#studio .catalogue input[type=checkbox]').first();
+        await firstService.check();
+        const estimate = await page.locator('#estimate .amount').innerText();
+        assert.match(estimate.replace(/[\u00a0\u202f]/g,' '),/15\s000 ₽/);
+        const link = await page.locator('#estimate a.primary').getAttribute('href');
+        assert.ok(link.startsWith('mailto:')&&decodeURIComponent(link).includes('Одностраничный сайт'));
+        await page.locator('#estimate .pick button').first().click();
+        assert.equal(await page.locator('#estimate .pick').count(),0);
+        console.log('PASS',viewport.width,'calculator selection, estimate, email draft link (not sent), reset');
+      }
+    }
+    assert.deepEqual(errors, [], 'Browser runtime errors');
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
