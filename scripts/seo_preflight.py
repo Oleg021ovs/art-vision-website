@@ -135,6 +135,11 @@ def check(root):
                 normalized = ORIGIN + target.path
                 if normalized in urls:
                     graph[url].add(normalized)
+                local_path = root / target.path.lstrip("/")
+                if target.path.endswith("/"):
+                    local_path = local_path / "index.html"
+                if not local_path.is_file():
+                    problems.append("broken internal link: " + href)
         errors.extend(url + ": " + p for p in problems)
         results.append((url, not problems))
     reachable = set()
@@ -148,6 +153,16 @@ def check(root):
     for url in urls:
         if url not in reachable:
             errors.append("Not linked from homepage through sitemap pages: " + url)
+    for demo in ("hotel/index.html", "forma/index.html", "nord-home/index.html", "apps/booking/index.html", "apex/index.html", "zhar/index.html", "apps/business/index.html"):
+        demo_path = root / demo
+        if not demo_path.is_file():
+            errors.append('Missing portfolio demo: ' + demo)
+            continue
+        demo_page = Page()
+        demo_page.feed(demo_path.read_text(encoding='utf-8'))
+        demo_url = ORIGIN + '/' + demo.removesuffix('index.html')
+        if demo_url in urls or not any('noindex' in value for value in demo_page.robots):
+            errors.append('Demo must be excluded from indexing and sitemap: ' + demo)
     return results, errors
 
 if __name__ == "__main__":
