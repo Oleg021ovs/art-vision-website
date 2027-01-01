@@ -28,6 +28,7 @@ class Page(HTMLParser):
         self.schema = None
         self.lang = ""
         self.viewport = False
+        self.analytics = 0
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -41,6 +42,8 @@ class Page(HTMLParser):
             self.canonicals.append(a.get("href", ""))
         elif tag == "a" and a.get("href"):
             self.links.append(a["href"])
+        elif tag == "script" and a.get("src") == "/analytics.js":
+            self.analytics += 1
         elif tag == "script" and a.get("type") == "application/ld+json":
             self.schema = ""
         elif tag == "meta":
@@ -112,6 +115,8 @@ def check(root):
             problems.append("noindex or none directive")
         if page.lang.lower() != "ru" or not page.viewport:
             problems.append("missing Russian language or viewport")
+        if u.path != "/guides/website-brief/" and page.analytics != 1:
+            problems.append("expected one consent-based analytics script")
         if "tel:" + STUDIO_PHONE not in page.links:
             problems.append("missing clickable studio phone")
         org_phones = []
