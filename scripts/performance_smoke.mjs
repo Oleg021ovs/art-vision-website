@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import fs from 'node:fs/promises';
 const origin='http://127.0.0.1:4173';
-const paths=['/','/services/','/services/websites/','/services/telegram-bots/','/services/marketplace-design/','/services/automation/'];
+const paths=['/','/services/','/services/websites/','/services/telegram-bots/','/services/marketplace-design/','/services/automation/','/about/'];
 const browser=await chromium.launch({headless:true});
 const results=[];
 try {
