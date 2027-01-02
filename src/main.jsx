@@ -163,6 +163,7 @@ function Studio(){
         <a href="/services/catalog-websites/">Сайты-каталоги</a>
         <a href="/guides/website-brief/">Как подготовить бриф на сайт</a>
         <a href="/services/telegram-bots/">Telegram-боты</a>
+        <a href="/guides/telegram-bot-brief/">Шаблон ТЗ на Telegram-бота</a>
         <a href="/services/telegram-mini-apps/">Приложения Telegram Mini Apps</a>
         <a href="/services/automation/">Автоматизация заявок</a>
         <a href="/services/marketplace-design/">Дизайн карточек товаров</a>
@@ -282,7 +283,7 @@ function App() {
       <main id="home">
         <section className="hero studio-hero">
           <div>
-            <h1>Цифровые решения <em>для бизнеса.</em></h1>
+            <h1>Сайты и Telegram-боты <em>для бизнеса.</em></h1>
             <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения для iPhone и Android. Автоматизируем продажи и разрабатываем дизайн.</p>
             <div className="actions"><a className="primary" href="#studio">Рассчитать проект</a><a className="outline" href="#portfolio">Смотреть портфолио</a></div>
             <a className="studio-intro-link" href="/about/">ART VISION STUDIO — о студии и проектах →</a>
