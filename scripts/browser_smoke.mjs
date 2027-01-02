@@ -21,11 +21,22 @@ try {
     await context.addInitScript(() => localStorage.setItem('av_analytics_consent_v1', 'no'));
     const page = await context.newPage();
     const errors = [];
+    const idsByRoute = new Map();
+    const fragmentLinks = [];
     page.on('pageerror', error => errors.push(error.message));
     for (const path of paths) {
       const response = await page.goto(origin + path, {waitUntil:'load'});
       assert.equal(response.status(),200,path + ' HTTP status');
       if (path === '/') await page.locator('#studio').waitFor();
+      const snapshot=await page.evaluate(()=>({
+        ids:[...document.querySelectorAll('[id]')].map(e=>e.id),
+        anchors:[...document.querySelectorAll('a[href]')].map(a=>a.href).filter(h=>h.startsWith(location.origin+'/')&&new URL(h).hash)
+      }));
+      idsByRoute.set(path,new Set(snapshot.ids));
+      for(const href of snapshot.anchors) {
+        const url=new URL(href);
+        if(paths.includes(url.pathname)) fragmentLinks.push({source:path,target:url.pathname,id:decodeURIComponent(url.hash.slice(1))});
+      }
       const heading = page.locator('h1');
       assert.equal(await heading.count(),1,path + ' one H1');
       assert.equal(await heading.isVisible(),true,path + ' visible H1');
@@ -94,6 +105,8 @@ try {
         console.log('PASS',viewport.width,'calculator selection, estimate, email draft link (not sent), reset');
       }
     }
+    for(const link of fragmentLinks) assert.ok(idsByRoute.get(link.target)?.has(link.id),link.source+' missing anchor '+link.target+'#'+link.id);
+    console.log('PASS',viewport.width,fragmentLinks.length,'internal fragment links');
     assert.deepEqual(errors, [], 'Browser runtime errors');
     await context.close();
   }
