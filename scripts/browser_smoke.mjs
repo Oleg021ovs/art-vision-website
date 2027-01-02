@@ -37,6 +37,31 @@ try {
       assert.equal(await page.locator('script[src*="mc.yandex.ru"]').count(),0,path+' no remote analytics on refusal');
       if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
       if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
+      if(path === '/about/') {
+        const demoPaths=['/apex/','/forma/','/nord-home/','/hotel/','/zhar/','/apps/booking/','/apps/business/'];
+        for(const target of demoPaths) {
+          const link=page.locator(`#demos a.worklink[href="${target}"]`);
+          assert.equal(await link.count(),1,'one portfolio link '+target);
+          const demoResponse=await context.request.get(origin+target);
+          assert.equal(demoResponse.status(),200,'portfolio demo route '+target);
+          const html=await demoResponse.text();
+          assert.match(html,/<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i,'demo must remain noindex');
+        }
+        const previews=page.locator('#demos details.preview');
+        assert.equal(await previews.count(),5,'existing portfolio covers');
+        for(let i=0;i<5;i++){
+          const preview=previews.nth(i);
+          const img=preview.locator('img');
+          assert.equal(await img.getAttribute('loading'),'lazy');
+          assert.equal(await preview.getAttribute('open'),null);
+          await preview.locator('summary').click();
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el=>el.decode());
+          assert.ok(await img.evaluate(el=>el.naturalWidth>0),'cover decoded');
+          await preview.locator('summary').click();
+        }
+        console.log('PASS',viewport.width,'seven portfolio routes, five optional cover previews');
+      }
       if(path === '/guides/website-brief/') {
         const checks=page.locator('input[type=checkbox]');
         assert.equal(await checks.count(),12,'guide has twelve items');
