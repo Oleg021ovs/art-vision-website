@@ -26,11 +26,18 @@
 .quick-call{margin:8px 0 0;font-size:15px}
 .quick-call a{display:inline-flex;align-items:center;min-height:44px}
 @media print{.quick-brief,.quick-call{display:none}}
+
+/* Keyboard-only quick skip; no JavaScript required. */
+.skip-link{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link:focus{position:fixed;top:12px;left:12px;z-index:10001;width:auto;height:auto;max-width:calc(100% - 24px);overflow:visible;clip-path:none;white-space:normal;padding:12px 16px;border-radius:8px;background:#c1a8ff;color:#160f22;font-weight:700;outline:2px solid #fff;outline-offset:3px}
+#main-content:focus-visible{outline:2px solid #d7c3ff;outline-offset:-2px}
+@media print{.skip-link{display:none}}
 </style><script defer src="/analytics.js"></script>
 <script src="/brief-copy.js" defer></script>
 </head><body>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
 <header><a class="brand" href="/">ART VISION STUDIO</a><nav aria-label="Основная навигация"><a href="/services/">Услуги</a><a href="/about/">О студии</a><a href="tel:+79236658021">8 (923) 665-80-21</a></nav></header>
-<main><p class="breadcrumb"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / <a href="/services/websites/">Разработка сайтов</a></p><section class="hero"><h1>Разработка сайтов-каталогов товаров и услуг</h1><p class="lead">Разрабатываем каталоги для производителей, поставщиков и малого бизнеса. Покупатель может изучить ассортимент, сравнить параметры и отправить запрос по конкретной позиции — без обязательного запуска интернет-магазина.</p><div class="buttons"><a class="button" href="/#estimate">Рассчитать проект</a><a class="button secondary" href="/forma/">Посмотреть интерактивное демо</a></div><p class="note">Структуру каталога и функции подбираем под задачу.</p>
+<main id="main-content" tabindex="-1"><p class="breadcrumb"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / <a href="/services/websites/">Разработка сайтов</a></p><section class="hero"><h1>Разработка сайтов-каталогов товаров и услуг</h1><p class="lead">Разрабатываем каталоги для производителей, поставщиков и малого бизнеса. Покупатель может изучить ассортимент, сравнить параметры и отправить запрос по конкретной позиции — без обязательного запуска интернет-магазина.</p><div class="buttons"><a class="button" href="/#estimate">Рассчитать проект</a><a class="button secondary" href="/forma/">Посмотреть интерактивное демо</a></div><p class="note">Структуру каталога и функции подбираем под задачу.</p>
 <p class="quick-call"><a href="tel:+79236658021">Позвонить в студию</a></p>
 <details class="quick-brief"><summary>Почта не открывается? Скопировать запрос</summary><div class="brief-inner"><p>Отправьте письмо через удобную вам почту. Заполните только те пункты, которые знаете.</p><p>Кому: <span class="brief-email">info@artvisionai.ru</span></p><p>Тема: <span class="brief-subject">Разработка сайта-каталога</span></p><pre class="brief-text" tabindex="0" aria-label="Текст шаблона запроса">Здравствуйте! Хочу обсудить проект.
 

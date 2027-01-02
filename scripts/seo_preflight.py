@@ -222,7 +222,7 @@ def check(root):
             errors.append("404 page must not be canonical or in sitemap")
         if missing.analytics:
             errors.append("404 page must not load analytics")
-        destinations = {urljoin(ORIGIN + "/", href) for href in missing.links}
+        destinations = {urljoin(ORIGIN + "/", href) for href in missing.links if not href.startswith("#")}
         if set(urls) - destinations:
             errors.append("404 page must link to every canonical page")
         if destinations - set(urls):

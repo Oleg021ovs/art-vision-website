@@ -172,6 +172,38 @@ try {
     console.log('PASS no-JS',path);
   }
   await staticContext.close();
+  // Static pages: keyboard skip link and narrow reflow, independent of scripts.
+  const narrow = await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:800}});
+  await narrow.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
+  const narrowPage=await narrow.newPage();
+  for(const path of [...paths.filter(p=>p!=='/'),'/404.html']){
+    const response=await narrowPage.goto(origin+path,{waitUntil:'load'});
+    assert.equal(response.status(),200,path+' 320px preview');
+    assert.equal(await narrowPage.locator('main#main-content').count(),1,path+' main target');
+    await narrowPage.keyboard.press('Tab');
+    assert.equal(await narrowPage.evaluate(()=>document.activeElement.classList.contains('skip-link')),true,path+' first keyboard focus');
+    const box=await narrowPage.locator('.skip-link').boundingBox();
+    assert.ok(box && box.width>100 && box.height>=40 && box.x>=0 && box.x+box.width<=320,path+' visible skip link in viewport');
+    await narrowPage.keyboard.press('Enter');
+    assert.equal(await narrowPage.evaluate(()=>document.activeElement.id),'main-content',path+' skip moves focus');
+    await narrowPage.keyboard.press('Tab');
+    assert.equal(await narrowPage.evaluate(()=>document.querySelector('main').contains(document.activeElement)),true,path+' next focus in main');
+    assert.equal(await narrowPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,path+' no horizontal page overflow at 320px');
+    if(serviceBriefs.has(path)){
+      const panel=narrowPage.locator('.quick-brief');
+      await panel.locator('summary').click();
+      assert.equal(await panel.locator('.brief-text').isVisible(),true,path+' 320px manual inquiry');
+      assert.equal(await narrowPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,path+' expanded inquiry fits 320px');
+    }
+    if(path==='/guides/website-brief/'){
+      const region=narrowPage.getByRole('region',{name:'Таблица сравнения предложений'});
+      await region.focus();
+      assert.equal(await region.evaluate(e=>document.activeElement===e),true,'comparison table is keyboard focusable');
+      assert.equal(await region.locator('th[scope="col"]').count(),3,'explicit table column headers');
+    }
+    console.log('PASS 320 keyboard and reflow',path);
+  }
+  await narrow.close();
   // Simulated opt-in only, with all third-party traffic intercepted. Never make a phone call or mail request.
   const consentContext = await browser.newContext({viewport:{width:390,height:844}});
   let tagRequests = 0;

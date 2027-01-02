@@ -29,11 +29,18 @@
     .services a{display:flex;align-items:center;min-height:48px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;text-decoration:none}
     .services a:hover{text-decoration:underline}
     @media(max-width:620px){header,main,footer{padding:18px}main{padding-block:32px}.services{grid-template-columns:1fr}.button{width:100%}}
-  </style>
+  
+/* Keyboard-only quick skip; no JavaScript required. */
+.skip-link{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip-link:focus{position:fixed;top:12px;left:12px;z-index:10001;width:auto;height:auto;max-width:calc(100% - 24px);overflow:visible;clip-path:none;white-space:normal;padding:12px 16px;border-radius:8px;background:#c1a8ff;color:#160f22;font-weight:700;outline:2px solid #fff;outline-offset:3px}
+#main-content:focus-visible{outline:2px solid #d7c3ff;outline-offset:-2px}
+@media print{.skip-link{display:none}}
+</style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Перейти к содержанию</a>
   <header><a class="brand" href="/">ART VISION STUDIO</a></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <p class="code">Ошибка 404</p>
     <h1>Страница не найдена</h1>
     <p>Возможно, адрес изменился или в ссылке опечатка. Вы можете вернуться на главную или выбрать нужное направление работы студии.</p>
