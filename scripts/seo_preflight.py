@@ -31,6 +31,7 @@ class Page(HTMLParser):
         self.analytics = 0
         self.icons = []
         self.site_names = []
+        self.social_meta = {}
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -53,7 +54,12 @@ class Page(HTMLParser):
         elif tag == "meta":
             if a.get("property", "").lower() == "og:site_name":
                 self.site_names.append(a.get("content"))
+            prop = a.get("property", "").lower()
+            if prop.startswith("og:image"):
+                self.social_meta.setdefault(prop, []).append(a.get("content"))
             name = a.get("name", "").lower()
+            if name == "twitter:card":
+                self.social_meta.setdefault(name, []).append(a.get("content"))
             if name == "description":
                 self.descriptions.append(a.get("content", ""))
             elif name in ("robots", "googlebot", "bingbot", "yandex"):
@@ -94,6 +100,9 @@ def check(root):
         svg = ET.parse(icon).getroot()
         if svg.tag != "{http://www.w3.org/2000/svg}svg" or svg.get("viewBox") != "0 0 120 120":
             errors.append("Unexpected brand favicon format")
+    preview = root / "social-preview.jpg"
+    if not preview.is_file() or not preview.read_bytes().startswith(b"\xff\xd8") or preview.stat().st_size > 200000:
+        errors.append("Missing or invalid social preview JPEG")
     titles, descriptions, graph = {}, {}, {}
     for url in urls:
         problems = []
@@ -112,6 +121,9 @@ def check(root):
             problems.append("missing or inconsistent brand favicon")
         if page.site_names != ["ART VISION STUDIO"]:
             problems.append("inconsistent Open Graph site name")
+        expected_social = {"og:image":["https://artvisionai.ru/social-preview.jpg"],"og:image:type":["image/jpeg"],"og:image:width":["1200"],"og:image:height":["630"],"og:image:alt":["ART VISION STUDIO — сайты, Telegram-боты, автоматизация, дизайн; artvisionai.ru"],"twitter:card":["summary_large_image"]}
+        if page.social_meta != expected_social:
+            problems.append("missing or inconsistent social preview metadata")
         if page.h1 != 1:
             problems.append("expected exactly one H1 in initial HTML")
         if page.canonicals != [url]:
