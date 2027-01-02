@@ -105,6 +105,19 @@ try {
         console.log('PASS',viewport.width,'calculator selection, estimate, email draft link (not sent), reset');
       }
     }
+    // Explicit file preview only: Vite fallback does not model GitHub Pages' real 404 status.
+    await page.goto(origin+'/404.html',{waitUntil:'load'});
+    assert.equal(await page.locator('h1').innerText(),'Страница не найдена');
+    assert.match(await page.locator('meta[name="robots"]').getAttribute('content'),/noindex/);
+    assert.equal(await page.locator('script').count(),0);
+    assert.ok(await page.locator('a[href="/services/"]').isVisible());
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+    for(const target of paths) {
+      assert.ok(await page.locator('a[href="'+target+'"]').first().isVisible(),'404 recovery '+target);
+    }
+    await page.locator('a[href="/services/"]').click();
+    assert.equal(new URL(page.url()).pathname,'/services/');
+    console.log('PASS',viewport.width,'404 recovery navigation (explicit file, not live HTTP status)');
     for(const link of fragmentLinks) assert.ok(idsByRoute.get(link.target)?.has(link.id),link.source+' missing anchor '+link.target+'#'+link.id);
     console.log('PASS',viewport.width,fragmentLinks.length,'internal fragment links');
     assert.deepEqual(errors, [], 'Browser runtime errors');

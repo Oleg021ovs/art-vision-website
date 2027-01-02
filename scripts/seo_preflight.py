@@ -207,6 +207,27 @@ def check(root):
         demo_url = ORIGIN + '/' + demo.removesuffix('index.html')
         if demo_url in urls or not any('noindex' in value for value in demo_page.robots):
             errors.append('Demo must be excluded from indexing and sitemap: ' + demo)
+    missing_page = root / "404.html"
+    if not missing_page.is_file():
+        errors.append("Missing branded 404 page")
+    else:
+        missing = Page()
+        missing.feed(missing_page.read_text(encoding="utf-8"))
+        missing.close()
+        if missing.h1 != 1 or missing.lang != "ru" or not missing.viewport:
+            errors.append("Invalid 404 page structure")
+        if not any("noindex" in value for value in missing.robots):
+            errors.append("404 page must be noindex")
+        if missing.canonicals or ORIGIN + "/404.html" in urls:
+            errors.append("404 page must not be canonical or in sitemap")
+        if missing.analytics:
+            errors.append("404 page must not load analytics")
+        destinations = {urljoin(ORIGIN + "/", href) for href in missing.links}
+        if set(urls) - destinations:
+            errors.append("404 page must link to every canonical page")
+        if destinations - set(urls):
+            errors.append("404 page has unexpected destinations")
+    print("404 recovery page checked (file and links only; verify live HTTP after deployment).")
     return results, errors
 
 if __name__ == "__main__":
