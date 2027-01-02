@@ -63,6 +63,14 @@ try {
         for(const target of demoPaths) {
           const link=page.locator(`#demos a.worklink[href="${target}"]`);
           assert.equal(await link.count(),1,'one portfolio link '+target);
+          const card=link.locator('xpath=ancestor::article');
+          const inquiry=card.locator('a.estimate-demo');
+          assert.ok(await inquiry.isVisible());
+          const draft=new URL(await inquiry.getAttribute('href'));
+          assert.equal(draft.protocol,'mailto:');
+          assert.equal(draft.pathname,'info@artvisionai.ru');
+          assert.ok(draft.searchParams.get('subject').includes(await card.locator('h3').innerText()));
+          assert.ok(draft.searchParams.get('body').includes('https://artvisionai.ru'+target+'\r\n'));
           const demoResponse=await context.request.get(origin+target);
           assert.equal(demoResponse.status(),200,'portfolio demo route '+target);
           const html=await demoResponse.text();

@@ -148,6 +148,8 @@ def check(root):
             problems.append("expected one consent-based analytics script")
         if "tel:" + STUDIO_PHONE not in page.links:
             problems.append("missing clickable studio phone")
+        if u.path != "/about/" and not any(urlsplit(link).path == "/about/" for link in page.links):
+            problems.append("missing internal studio link")
         org_phones = []
         org_identity = []
         website_identity = []
@@ -157,9 +159,13 @@ def check(root):
                 if isinstance(data, dict):
                     for entity in data.get("@graph", [data]):
                         if entity.get("@type") == "Organization":
+                            if entity.get("email") != "info@artvisionai.ru" or entity.get("mainEntityOfPage") != {"@id": ORIGIN + "/about/#page"}:
+                                problems.append("studio email or profile mismatch")
                             org_phones.append(entity.get("telephone"))
                             org_identity.append((entity.get("@id"), entity.get("name"), entity.get("url")))
                         elif entity.get("@type") == "WebSite":
+                            if entity.get("alternateName") != "artvisionai.ru" or entity.get("publisher") != {"@id": ORIGIN + "/#studio"}:
+                                problems.append("site domain fallback or publisher mismatch")
                             website_identity.append((entity.get("@id"), entity.get("name"), entity.get("url")))
             except ValueError:
                 problems.append("invalid JSON-LD")
