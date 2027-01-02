@@ -39,6 +39,14 @@ const offers = [
 ];
 const groups = [...new Set(offers.map(o=>o[0]))];
 const studioCss = `
+.studio-intro-link{display:inline-block;margin-top:18px;font-size:15px}
+.studio-intro-link,.service-directory a{color:#d5beff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9379be}
+.studio-intro-link:hover,.service-directory a:hover{color:white;text-decoration-color:currentColor}
+.service-directory{margin-top:32px;padding:24px 0;border-block:1px solid #49385e}
+.service-directory h3{margin:0 0 16px}
+.service-directory .directory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px 24px}
+.service-directory a{display:flex;align-items:center;min-height:44px;line-height:1.55;overflow-wrap:anywhere}
+
 .studio-hero{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);min-height:0;gap:clamp(22px,5vw,68px);padding:clamp(32px,5vw,70px) 0}
 .studio-hero h1{font-size:clamp(43px,6.2vw,77px);margin:0 0 22px;letter-spacing:-.055em}
 .studio-hero h1 em{display:block}
@@ -146,6 +154,19 @@ function Studio(){
         <p className="muted">Откроется черновик письма. Проверьте его и нажмите «Отправить» в почтовом приложении. Сайт не сохраняет ответы.</p>
         <details><summary>Письмо не открылось?</summary><p>Скопируйте текст и отправьте на <a href={emailLink}>{seller.email}</a>.</p><p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere',userSelect:'all'}}>{body}</p></details>
       </aside>
+    </div>
+    <div className="service-directory" role="navigation" aria-labelledby="directory-title">
+      <h3 id="directory-title">Услуги, цены и подготовка к заказу</h3>
+      <div className="directory-grid">
+        <a href="/services/websites/">Сайты для малого бизнеса</a>
+        <a href="/services/hotel-websites/">Сайты для отелей и гостевых домов</a>
+        <a href="/services/catalog-websites/">Сайты-каталоги</a>
+        <a href="/guides/website-brief/">Как подготовить бриф на сайт</a>
+        <a href="/services/telegram-bots/">Telegram-боты</a>
+        <a href="/services/telegram-mini-apps/">Приложения Telegram Mini Apps</a>
+        <a href="/services/automation/">Автоматизация заявок</a>
+        <a href="/services/marketplace-design/">Дизайн карточек товаров</a>
+      </div>
     </div>
     <div id="portfolio" className="flow">
       <p className="eyebrow">ПОРТФОЛИО</p>
@@ -264,6 +285,7 @@ function App() {
             <h1>Цифровые решения <em>для бизнеса.</em></h1>
             <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения для iPhone и Android. Автоматизируем продажи и разрабатываем дизайн.</p>
             <div className="actions"><a className="primary" href="#studio">Рассчитать проект</a><a className="outline" href="#portfolio">Смотреть портфолио</a></div>
+            <a className="studio-intro-link" href="/about/">ART VISION STUDIO — о студии и проектах →</a>
           </div>
           <div className="hero-prices" aria-label="Стартовые цены популярных услуг">
             <h2>Популярные услуги</h2>
