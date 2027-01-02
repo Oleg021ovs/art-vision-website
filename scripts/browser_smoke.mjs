@@ -19,6 +19,15 @@ try {
     await context.route('**/*', route =>
       route.request().url().startsWith(origin + '/') ? route.continue() : route.abort());
     await context.addInitScript(() => localStorage.setItem('av_analytics_consent_v1', 'no'));
+    // Stub clipboard writes; do not touch the user's clipboard.
+    await context.addInitScript(() => {
+      window.__briefClipboard = [];
+      window.__briefClipboardReject = false;
+      Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{
+        if(window.__briefClipboardReject) throw new Error('test denied');
+        window.__briefClipboard.push(text);
+      }}});
+    });
     const page = await context.newPage();
     const errors = [];
     const idsByRoute = new Map();
@@ -90,6 +99,24 @@ try {
           assert.ok(draft.searchParams.get('body')?.includes('Ориентир бюджета и срока:'),path+' editable brief');
           assert.ok(draft.searchParams.get('body')?.includes('\r\n'),path+' draft line breaks');
         }
+        const panel = page.locator('.quick-brief');
+        assert.equal(await panel.count(),1,path+' inquiry fallback');
+        assert.ok(await page.locator('.quick-call a[href^="tel:"]').isVisible(),path+' quick phone');
+        await panel.locator('summary').click();
+        const draft = new URL(links[0]);
+        const text = (await panel.locator('.brief-text').textContent()).trim();
+        assert.equal(text,draft.searchParams.get('body').trim().replace(/\r\n/g,'\n'));
+        assert.equal(await panel.locator('.brief-subject').textContent(),draft.searchParams.get('subject'));
+        await panel.getByRole('button',{name:'Скопировать текст',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('.copy-status').textContent==='Текст скопирован.');
+        await panel.getByRole('button',{name:'Скопировать email',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('.copy-status').textContent==='Email скопирован.');
+        assert.deepEqual(await page.evaluate(()=>window.__briefClipboard),[text,'info@artvisionai.ru']);
+        await page.evaluate(()=>window.__briefClipboardReject=true);
+        await panel.getByRole('button',{name:'Скопировать текст',exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector('.copy-status').textContent==='Не удалось скопировать автоматически. Выделите текст вручную.');
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'expanded brief fits viewport');
+        await panel.locator('summary').click();
         console.log('PASS',viewport.width,path,'service email brief (not opened or sent)');
       }
       console.log('PASS',viewport.width,path);
@@ -134,6 +161,13 @@ try {
     assert.equal(await staticPage.locator('h1').isVisible(),true,path+' no-JS visible H1');
     assert.ok(await staticPage.locator('a[href="tel:+79236658021"]').first().isVisible(),path+' no-JS visible phone');
     assert.equal(await staticPage.locator('link[rel=canonical]').getAttribute('href'),'https://artvisionai.ru'+path,path+' no-JS canonical');
+    if(serviceBriefs.has(path)) {
+      const panel=staticPage.locator('.quick-brief');
+      await panel.locator('summary').click();
+      assert.ok(await panel.locator('.brief-text').isVisible(),path+' manual fallback without JS');
+      assert.equal(await panel.locator('button.copy-brief').first().isVisible(),false);
+      assert.equal(await staticPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);
+    }
     console.log('PASS no-JS',path);
   }
   await staticContext.close();
