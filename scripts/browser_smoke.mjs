@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/', '/guides/telegram-bot-brief/'];
 const serviceBriefs=new Map([
 ['/services/websites/','Разработка сайта'],
 ['/services/automation/','Автоматизация заявок'],
@@ -90,6 +90,19 @@ try {
           await preview.locator('summary').click();
         }
         console.log('PASS',viewport.width,'seven portfolio routes, five optional cover previews');
+      }
+      if(path === '/guides/telegram-bot-brief/') {
+        const checks=page.locator('input[type=checkbox]');
+        assert.equal(await checks.count(),6,'bot guide has six acceptance checks');
+        await checks.first().check();
+        assert.equal(await checks.first().isChecked(),true);
+        await checks.first().uncheck();
+        const download=page.locator('a[download="telegram-bot-brief.txt"]');
+        assert.equal(await download.count(),1);
+        const txt=await page.request.get(origin + '/guides/telegram-bot-brief/template.txt');
+        assert.equal(txt.status(),200);
+        assert.ok((await txt.text()).includes('Куда доставить заявку'));
+        assert.ok(await page.locator('a[href="/services/telegram-bots/"]').count());
       }
       if(path === '/guides/website-brief/') {
         const checks=page.locator('input[type=checkbox]');
