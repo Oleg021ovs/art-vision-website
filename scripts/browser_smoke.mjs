@@ -3,6 +3,14 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
 const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/'];
+const serviceBriefs=new Map([
+['/services/websites/','Разработка сайта'],
+['/services/automation/','Автоматизация заявок'],
+['/services/telegram-bots/','Разработка Telegram-бота'],
+['/services/marketplace-design/','Дизайн карточек товаров'],
+['/services/hotel-websites/','Сайт для отеля или гостевого дома'],
+['/services/catalog-websites/','Разработка сайта-каталога']
+]);
 const browser = await chromium.launch({ headless: true });
 try {
   for (const viewport of [{width:390,height:844}, {width:1440,height:900}]) {
@@ -35,6 +43,18 @@ try {
         await checks.first().check();
         assert.equal(await checks.first().isChecked(),true);
         await checks.first().uncheck();
+      }
+      if(serviceBriefs.has(path)) {
+        const links=await page.locator('a[href^="mailto:info@artvisionai.ru"]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
+        assert.ok(links.length,path+' direct project email');
+        for(const href of links){
+          const draft=new URL(href);
+          assert.equal(draft.pathname,'info@artvisionai.ru');
+          assert.equal(draft.searchParams.get('subject'),serviceBriefs.get(path));
+          assert.ok(draft.searchParams.get('body')?.includes('Ориентир бюджета и срока:'),path+' editable brief');
+          assert.ok(draft.searchParams.get('body')?.includes('\r\n'),path+' draft line breaks');
+        }
+        console.log('PASS',viewport.width,path,'service email brief (not opened or sent)');
       }
       console.log('PASS',viewport.width,path);
       if (path === '/') {
@@ -93,6 +113,13 @@ try {
   });
   assert.deepEqual(events,[['contact_click'],['phone_click']],'only identifiers, no contact details');
   await consentPage.goto(origin+'/services/catalog-websites/');
+  const emailEvents=await consentPage.evaluate(()=>{
+    const link=document.querySelector('a[href^="mailto:"]');
+    link.addEventListener('click',e=>e.preventDefault(),{once:true});
+    link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));
+    return (window.ym.a||[]).map(args=>Array.from(args)).filter(args=>args[1]==='reachGoal').map(args=>args.slice(2));
+  });
+  assert.deepEqual(emailEvents,[['contact_click'],['email_click']],'email goals send identifiers only, never draft content');
   assert.equal(await consentPage.evaluate(()=>localStorage.getItem('av_analytics_consent_v1')),'yes');
   await consentPage.getByRole('button',{name:'Настройки cookies'}).click();
   await Promise.all([consentPage.waitForNavigation(),consentPage.getByRole('button',{name:'Отказаться'}).click()]);
