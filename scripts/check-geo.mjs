@@ -22,7 +22,7 @@ assert(structured.flatMap(data => data['@graph'] || [data]).some(data => data['@
 assert.match(robots, /^User-agent: \*/m);
 assert.ok(robots.includes('Sitemap: ' + root + '/sitemap.xml'));
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/'];
 assert.deepEqual([...urls].sort(), paths.map(path => root + path).sort());
 for (const url of urls) {
   const relative = new URL(url).pathname.replace(/^\//, '');

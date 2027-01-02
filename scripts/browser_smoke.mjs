@@ -2,14 +2,15 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/'];
 const serviceBriefs=new Map([
 ['/services/websites/','Разработка сайта'],
 ['/services/automation/','Автоматизация заявок'],
 ['/services/telegram-bots/','Разработка Telegram-бота'],
 ['/services/marketplace-design/','Дизайн карточек товаров'],
 ['/services/hotel-websites/','Сайт для отеля или гостевого дома'],
-['/services/catalog-websites/','Разработка сайта-каталога']
+['/services/catalog-websites/','Разработка сайта-каталога'],
+['/services/telegram-mini-apps/','Разработка Telegram Mini App']
 ]);
 const browser = await chromium.launch({ headless: true });
 try {
@@ -56,7 +57,7 @@ try {
       if(path !== '/guides/website-brief/') assert.equal(await page.locator('script[src="/analytics.js"]').count(),1,path+' consent controller present');
       assert.equal(await page.locator('script[src*="mc.yandex.ru"]').count(),0,path+' no remote analytics on refusal');
       if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
-      if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
+      if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/','/services/telegram-mini-apps/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
       if(path === '/about/') {
         const demoPaths=['/apex/','/forma/','/nord-home/','/hotel/','/zhar/','/apps/booking/','/apps/business/'];
         for(const target of demoPaths) {

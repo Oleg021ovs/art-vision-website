@@ -9,6 +9,7 @@
 - [Сайты для гостиниц](https://artvisionai.ru/services/hotel-websites/): номера, тарифы, запрос на бронь и отдельная оценка интеграций.
 - [Сайты-каталоги](https://artvisionai.ru/services/catalog-websites/): каталоги с заявками и отличие от интернет-магазина.
 - [Telegram-боты](https://artvisionai.ru/services/telegram-bots/): приём заявок, меню и сценарии выдачи материалов.
+- [Telegram Mini App](https://artvisionai.ru/services/telegram-mini-apps/): мини-приложения внутри Telegram, стартовая цена 30 000 ₽, выбор сценариев и ограничения демо.
 - [Дизайн карточек товаров](https://artvisionai.ru/services/marketplace-design/): обложки и дополнительные слайды.
 - [Автоматизация заявок](https://artvisionai.ru/services/automation/): обработка обращений и передача менеджеру.
 - [О студии](https://artvisionai.ru/about/): сведения о бренде, процесс работы и демонстрационные проекты.
