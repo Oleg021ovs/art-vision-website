@@ -195,6 +195,7 @@ function LegalSection() {
         <p>Статус: самозанятый (плательщик налога на профессиональный доход).</p>
         <p>ИНН: {seller.inn}</p>
         <p>Электронная почта для вопросов и обращений: <a href={emailLink}>{seller.email}</a></p>
+        <p>Телефон студии: <a href="tel:+79236658021">8 (923) 665-80-21</a></p>
         <p>Telegram: <a href={bot}>@ArtVisionAI_bot</a></p>
       </div>
       <details id="access">
@@ -254,6 +255,7 @@ function App() {
       <header>
         <a className="brand" href="#home">ART<span>VISION</span><small>STUDIO</small></a>
         <nav aria-label="Основная навигация"><a href="#studio">Услуги</a><a href="#portfolio">Портфолио</a><a href="#estimate">Расчёт стоимости</a><a href="#courses">Академия</a><a href="#details">Контакты</a></nav>
+        <a href="tel:+79236658021" className="outline">8 (923) 665-80-21</a>
         <a className="outline" href="#estimate">Обсудить проект</a>
       </header>
       <main id="home">
@@ -289,7 +291,7 @@ function App() {
         </section>
         <LegalSection />
       </main>
-      <footer>© 2026 ART VISION STUDIO · <a href={emailLink}>{seller.email}</a> · <a href="/services/">Услуги и цены — текстовая версия</a></footer>
+      <footer>© 2026 ART VISION STUDIO · <a href={emailLink}>{seller.email}</a> · <a href="tel:+79236658021">8 (923) 665-80-21</a> · <a href="/services/">Услуги и цены — текстовая версия</a></footer>
       {selected && <div className="overlay" onClick={() => setSelected(null)}>
         <section role="dialog" aria-modal="true" aria-label={selected[1]} className="modal" onClick={e => e.stopPropagation()}>
           <button className="close" aria-label="Закрыть" onClick={() => setSelected(null)}>×</button>

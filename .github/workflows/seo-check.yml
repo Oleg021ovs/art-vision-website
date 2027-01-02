@@ -1,0 +1,40 @@
+name: SEO and build checks
+on:
+  push:
+    branches: [seo-geo-phase-1]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install existing project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build website without publishing
+        run: npm run build -- --base=/
+      - name: Validate built canonical pages
+        run: npm run seo:check
+      - name: Install browser test tool (CI only)
+        run: npm install --no-save --package-lock=false --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install chromium
+      - name: Check mobile and desktop on local preview
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/av-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/browser_smoke.mjs
+          node scripts/performance_smoke.mjs
