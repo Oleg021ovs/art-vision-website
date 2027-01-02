@@ -18,7 +18,9 @@ try {
     const response = await page.goto(base + '/services/', { waitUntil: 'networkidle' });
     assert.equal(response.status(), 200);
     assert.equal(await page.locator('h1').innerText(), 'Услуги и стартовые цены');
-    assert.equal(await page.locator('dl dt').count(), 13);
+    assert.equal(await page.locator('dl dt').count(), 15);
+    assert.equal(await page.locator('dl dt').filter({hasText:'GEO-аудит'}).count(), 1);
+    assert.equal(await page.locator('dl dt').filter({hasText:'SEO-оптимизация и GEO-продвижение'}).count(), 1);
     const layout = await page.evaluate(() => ({
       width: document.documentElement.clientWidth,
       scrollWidth: document.documentElement.scrollWidth,
@@ -36,6 +38,11 @@ try {
     assert.equal(layout.overflow.length, 0, label + ': elements out of bounds ' + JSON.stringify(layout.overflow));
     assert(!layout.overlap, label + ': overlapping service name and price');
     await page.screenshot({ path: out + '/' + label + '.png', fullPage: true });
+    const serviceResponse = await page.goto(base + '/services/seo-geo/', {waitUntil:'networkidle'});
+    assert.equal(serviceResponse.status(), 200);
+    assert.ok(await page.locator('#geo-audit').isVisible());
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),label + ': SEO/GEO page horizontal overflow');
+    await page.screenshot({path:out + '/seo-geo-' + label + '.png',fullPage:true});
     await context.close();
     console.log(label + ': static catalogue rendered without JavaScript; no horizontal overflow or overlapping prices.');
   }
