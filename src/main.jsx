@@ -35,9 +35,11 @@ const offers = [
   ['Автоматизация','Интеграция ИИ',15000,'Помощник для ответов на вопросы по материалам компании.'],
   ['Дизайн','Логотип',3000,'Разработка знака и подготовка файлов для сайта и соцсетей.'],
   ['Дизайн','Карточка товара',500,'Обложка для маркетплейса с фото и характеристиками товара. Цена за одну карточку.'],
-  ['Поддержка','Техническое обслуживание',3000,'Проверка работы проекта и исправление ошибок. Объём работ согласуем заранее.']
+  ['Поддержка','Техническое обслуживание',3000,'Проверка работы проекта и исправление ошибок. Объём работ согласуем заранее.'],
+  ['Продвижение','GEO-аудит',5000,'Проверка видимости бизнеса в ответах ИИ, анализ конкурентов и план улучшений.']
 ];
 const groups = [...new Set(offers.map(o=>o[0]))];
+const geoIndex = offers.findIndex(o=>o[1]==='GEO-аудит');
 const studioCss = `
 .studio-intro-link{display:inline-block;margin-top:18px;font-size:15px}
 .studio-intro-link,.service-directory a{color:#d5beff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9379be}
@@ -125,13 +127,14 @@ function Studio(){
   const fields=[['task','Что нужно сделать?','Например, записывать клиентов на занятия'],['budget','Бюджет','Можно оставить пустым'],['date','Желаемый срок','Например, к 1 марта'],['contact','Как с вами связаться?','По почте или @username']];
   const toggle=i=>setPicked(prev=>prev.includes(i)?prev.filter(n=>n!==i):[...prev,i]);
   const once=picked.reduce((n,i)=>n+(i===12?0:offers[i][2]),0);
-  const estimate=[once && 'от '+money(once),picked.includes(12)&&'от '+money(offers[12][2])+' в месяц'].filter(Boolean).join(' + ');
+  const estimate=[once && (picked.every(i=>i===geoIndex||i===12)?'':'от ')+money(once),picked.includes(12)&&'от '+money(offers[12][2])+' в месяц'].filter(Boolean).join(' + ');
   const body=['Здравствуйте! Хочу обсудить проект.',...picked.map(i=>'• '+offers[i][1]),estimate && 'Ориентир: '+estimate,...fields.map(([id,label])=>brief[id].trim() && label+' — '+brief[id].trim())].filter(Boolean).join('\n');
   const mail=emailLink+'?subject='+encodeURIComponent('ART VISION STUDIO — '+(offers[picked[0]]?.[1]||'Обсудить проект'))+'&body='+encodeURIComponent(body);
   return <section id="studio">
     <style>{studioCss}</style>
     <p className="eyebrow">ART VISION STUDIO</p>
-    <h2>Разработка и дизайн на заказ</h2>
+    <h2>Разработка, дизайн и продвижение</h2>
+    <div className="service-directory" style={{marginTop:16,paddingTop:16,paddingBottom:16}}><h3>SEO и GEO — продвижение бизнеса в поиске и ИИ</h3><p className="muted">Помогаем повысить видимость компании в Яндексе, Google и ответах ИИ-сервисов. GEO-аудит — 5 000 ₽. SEO-оптимизация и внедрение GEO-рекомендаций — по индивидуальной смете.</p><a href="/services/seo-geo/">Подробнее об SEO и GEO, состав аудита и заказ →</a></div>
     <p className="lead">Выберите услуги, чтобы рассчитать начальную стоимость проекта. Итоговую цену и сроки согласуем после обсуждения задачи.</p>
     <div className="catalogue">
       <div>{groups.map(group=><details key={group} open={group==='Сайты'}>
@@ -139,7 +142,7 @@ function Studio(){
         {offers.map(([category,name,price,description],i)=>category===group&&<label key={name} className="service">
           <input type="checkbox" checked={picked.includes(i)} onChange={()=>toggle(i)}/>
           <span className="info"><strong>{name}</strong><small>{description}</small></span>
-          <span className="rate">от {money(price)}{i===12?' / мес.':''}</span>
+          <span className="rate">{i===geoIndex?'':'от '}{money(price)}{i===12?' / мес.':''}</span>
         </label>)}
       </details>)}</div>
       <aside id="estimate">
@@ -167,6 +170,7 @@ function Studio(){
         <a href="/services/telegram-mini-apps/">Приложения Telegram Mini Apps</a>
         <a href="/services/automation/">Автоматизация заявок</a>
         <a href="/services/marketplace-design/">Дизайн карточек товаров</a>
+        <a href="/services/seo-geo/">SEO и GEO — продвижение бизнеса</a>
       </div>
     </div>
     <div id="portfolio" className="flow">
@@ -284,14 +288,14 @@ function App() {
         <section className="hero studio-hero">
           <div>
             <h1>Сайты и Telegram-боты <em>для бизнеса.</em></h1>
-            <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения для iPhone и Android. Автоматизируем продажи и разрабатываем дизайн.</p>
+            <p className="lead">Создаём сайты, интернет-магазины, Telegram-ботов и приложения для iPhone и Android. Автоматизируем продажи, разрабатываем дизайн и занимаемся SEO и GEO-продвижением.</p>
             <div className="actions"><a className="primary" href="#studio">Рассчитать проект</a><a className="outline" href="#portfolio">Смотреть портфолио</a></div>
             <a className="studio-intro-link" href="/about/">ART VISION STUDIO — о студии и проектах →</a>
           </div>
           <div className="hero-prices" aria-label="Стартовые цены популярных услуг">
             <h2>Популярные услуги</h2>
             <div className="hero-price-list">
-              {[0,2,5,4].map(i=><div key={i} className="hero-price"><span>{offers[i][1]}</span><strong>от {money(offers[i][2])}</strong></div>)}
+              {[0,2,5,4,geoIndex].map(i=><div key={i} className="hero-price"><span>{i===geoIndex?<a href="/services/seo-geo/">{offers[i][1]}</a>:offers[i][1]}</span><strong>{i===geoIndex?'':'от '}{money(offers[i][2])}</strong></div>)}
             </div>
             <a className="hero-catalogue-link" href="#studio">Все услуги и цены →</a>
           </div>

@@ -22,13 +22,16 @@ assert(structured.flatMap(data => data['@graph'] || [data]).some(data => data['@
 assert.match(robots, /^User-agent: \*/m);
 assert.ok(robots.includes('Sitemap: ' + root + '/sitemap.xml'));
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/', '/guides/telegram-bot-brief/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/', '/guides/telegram-bot-brief/', '/services/seo-geo/'];
 assert.deepEqual([...urls].sort(), paths.map(path => root + path).sort());
 for (const url of urls) {
   const relative = new URL(url).pathname.replace(/^\//, '');
   assert(existsSync(resolve(dist, relative, 'index.html')), 'Sitemap points to missing page: ' + url);
 }
 assert.ok(llms.includes(root + '/services/'));
+assert.ok(llms.includes(root + '/services/seo-geo/'));
+assert.ok(home.includes('href="/services/seo-geo/"'));
+assert.ok(services.includes('href="/services/seo-geo/"'));
 const scripts = [...services.matchAll(/<script\b([^>]*)>/gi)].map(match=>match[1]);
 assert.ok(scripts.every(attrs => /type="application\/ld\+json"/.test(attrs) || (/\bdefer\b/.test(attrs) && /src="\/analytics\.js"/.test(attrs))), 'Catalogue has unexpected executable JavaScript');
 // Actual no-JS visibility is exercised by browser_smoke.mjs.
@@ -41,6 +44,6 @@ const text = services.replace(/\s+/gu, ' ');
 assert(offers.length > 0, 'No catalogue entries parsed');
 for (const [, , name, amount] of offers) {
   const price = new Intl.NumberFormat('ru-RU').format(Number(amount)).replace(/\s+/gu, ' ');
-  assert(text.includes(name + '</span><span class="price">от ' + price + ' ₽'), 'Static catalogue price mismatch: ' + name);
+  assert(text.includes(name + '</span><span class="price">' + (name === 'GEO-аудит' ? '' : 'от ') + price + ' ₽'), 'Static catalogue price mismatch: ' + name);
 }
 console.log('GEO build checks passed: ' + offers.length + ' prices, canonical, JSON-LD, sitemap, robots, llms and static page.');

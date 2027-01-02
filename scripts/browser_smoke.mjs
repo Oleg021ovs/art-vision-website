@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 const origin = 'http://127.0.0.1:4173';
-const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/', '/guides/telegram-bot-brief/'];
+const paths = ['/', '/services/', '/services/websites/', '/services/telegram-bots/', '/services/marketplace-design/', '/services/automation/', '/about/', '/services/hotel-websites/', '/services/catalog-websites/', '/guides/website-brief/', '/services/telegram-mini-apps/', '/guides/telegram-bot-brief/', '/services/seo-geo/'];
 const serviceBriefs=new Map([
 ['/services/websites/','Разработка сайта'],
 ['/services/automation/','Автоматизация заявок'],
@@ -57,7 +57,16 @@ try {
       if(path !== '/guides/website-brief/') assert.equal(await page.locator('script[src="/analytics.js"]').count(),1,path+' consent controller present');
       assert.equal(await page.locator('script[src*="mc.yandex.ru"]').count(),0,path+' no remote analytics on refusal');
       if(path === '/') assert.ok(await page.locator('a[href="/services/"]').count(), 'rendered homepage link to service directory');
-      if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/','/services/telegram-mini-apps/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
+      if(path === '/services/') for(const target of ['/services/hotel-websites/','/services/catalog-websites/','/services/telegram-mini-apps/','/services/seo-geo/']) assert.ok(await page.locator(`a[href="${target}"]`).count(), 'directory link '+target);
+      if(path === '/services/seo-geo/') {
+        assert.ok(await page.locator('#geo-audit').isVisible(), 'GEO audit offer present');
+        const link = page.getByRole('link',{name:'Заказать GEO-аудит',exact:true});
+        const draft = new URL(await link.getAttribute('href'));
+        assert.equal(draft.pathname,'info@artvisionai.ru');
+        assert.equal(draft.searchParams.get('subject'),'GEO-аудит');
+        assert.ok(draft.searchParams.get('body').includes('5 000 ₽'));
+        assert.ok(await page.getByRole('link',{name:'Запросить оценку SEO'}).isVisible());
+      }
       if(path === '/about/') {
         const demoPaths=['/apex/','/forma/','/nord-home/','/hotel/','/zhar/','/apps/booking/','/apps/business/'];
         for(const target of demoPaths) {
@@ -151,7 +160,13 @@ try {
         assert.ok(link.startsWith('mailto:')&&decodeURIComponent(link).includes('Одностраничный сайт'));
         await page.locator('#estimate .pick button').first().click();
         assert.equal(await page.locator('#estimate .pick').count(),0);
-        console.log('PASS',viewport.width,'calculator selection, estimate, email draft link (not sent), reset');
+        const geo = page.locator('#studio .catalogue label.service').filter({hasText:'GEO-аудит'});
+        await page.locator('#studio .catalogue summary').filter({hasText:'Продвижение'}).click();
+        await geo.locator('input').check();
+        assert.equal((await page.locator('#estimate .amount').innerText()).replace(/[\u00a0\u202f]/g,' '),'5 000 ₽');
+        assert.ok(decodeURIComponent(await page.locator('#estimate a.primary').getAttribute('href')).includes('GEO-аудит'));
+        await page.locator('#estimate .pick button').first().click();
+        console.log('PASS',viewport.width,'calculator selection, estimate, GEO audit, email draft links (not sent), reset');
       }
     }
     // Explicit file preview only: Vite fallback does not model GitHub Pages' real 404 status.
